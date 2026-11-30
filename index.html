@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en" data-theme="dark" class="scroll-smooth">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>My Portfolio</title>
+
+        <!-- FOWT Prevention Script -->
+        <script>
+            const t = localStorage.getItem("theme") ?? "system";
+            const isDark = window.matchMedia(
+                "(prefers-color-scheme: dark)",
+            ).matches;
+            document.documentElement.setAttribute(
+                "data-theme",
+                t === "system" ? (isDark ? "dark" : "light") : t,
+            );
+        </script>
+    </head>
+    <body>
+        <!-- Background -->
+        <canvas
+            id="mainCanvas"
+            class="fixed -z-10 transition-opacity duration-500 ease-in-out"
+        ></canvas>
+
+        <!-- Bounding Div -->
+        <div id="bounds" class="overflow-clip px-8">
+            <!-- Hero Section -->
+            <section id="hero">
+                <!-- Nav -->
+                <header class="fixed z-10 w-fit">
+                    <div
+                        class="flex w-fit flex-col items-center rounded-md bg-default-bg p-4 outline outline-inherit"
+                    >
+                        <a href="#hero">
+                            <svg
+                                version="1.2"
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 128 128"
+                                width="128px"
+                                height="128px"
+                                transform="rotate(0) scale(1, 1)"
+                                class="size-8"
+                            >
+                                <style>
+                                    .s0 {
+                                        fill: currentColor;
+                                    }
+                                </style>
+                                <g id="Folder 1">
+                                    <path
+                                        id="Shape 1 copy 16"
+                                        fill-rule="evenodd"
+                                        class="s0"
+                                        d="m40.18 18.55v85.33h-19.32v-85.33z"
+                                    />
+                                    <path
+                                        id="Shape 1 copy 18"
+                                        fill-rule="evenodd"
+                                        class="s0"
+                                        d="m103.95 18.55v85.33h-19.32v18.55h-44.45v-18.55h25.13v-18.55h19.32v-66.78z"
+                                    />
+                                    <path
+                                        id="Shape 1 copy 19"
+                                        fill-rule="evenodd"
+                                        class="s0"
+                                        d="m40.18 0h44.45v18.55h-44.45z"
+                                    />
+                                    <path
+                                        id="Shape 2 copy 16"
+                                        fill-rule="evenodd"
+                                        class="s0"
+                                        d="m109.75 109.45v18.55h-19.32v-18.55z"
+                                    />
+                                </g>
+                                <g id="Layer 1"></g>
+                            </svg>
+                        </a>
+                        <svg
+                            id="menuButton"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-width="1.5"
+                            class="mt-4 size-6 cursor-pointer"
+                        >
+                            <line
+                                class="top"
+                                x1="3.75"
+                                y1="6.75"
+                                x2="20.25"
+                                y2="6.75"
+                            />
+                            <line
+                                class="mid"
+                                x1="3.75"
+                                y1="12"
+                                x2="20.25"
+                                y2="12"
+                            />
+                            <line
+                                class="bot"
+                                x1="3.75"
+                                y1="17.25"
+                                x2="20.25"
+                                y2="17.25"
+                            />
+                        </svg>
+                    </div>
+
+                    <menu
+                        id="menuContainer"
+                        class="mt-2 rounded-md bg-default-bg p-4 outline outline-inherit"
+                    >
+                        <nav class="mb-2 flex flex-col"></nav>
+
+                        <div
+                            class="relative flex justify-center gap-x-3.5 rounded-md bg-default-label-bg p-2"
+                        >
+                            <span
+                                id="themeHighlighter"
+                                class="absolute inset-y-0 aspect-square rounded-md outline outline-inherit transition-all duration-200 ease-in-out"
+                            ></span>
+                            <svg
+                                id="lightThemeButton"
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke-width="1.5"
+                                stroke="currentColor"
+                                class="size-6 cursor-pointer"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"
+                                />
+                            </svg>
+                            <svg
+                                id="darkThemeButton"
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke-width="1.5"
+                                stroke="currentColor"
+                                class="size-6 cursor-pointer"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"
+                                />
+                            </svg>
+                            <svg
+                                id="systemThemeButton"
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke-width="1.5"
+                                stroke="currentColor"
+                                class="size-6 cursor-pointer"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25"
+                                />
+                            </svg>
+                        </div>
+                    </menu>
+                </header>
+
+                <!-- Terminal -->
+                <div
+                    id="heroTerminal"
+                    class="absolute inset-be-0 mb-8 h-98 origin-bottom-left scale-0"
+                ></div>
+
+                <!-- Content Indicator Blob -->
+                <div class="flex w-full justify-center">
+                    <div
+                        id="contentIndicator"
+                        class="fixed bottom-0 mb-8 flex w-2xl flex-col items-center p-4 opacity-0"
+                    >
+                        <div
+                            class="absolute inset-0 rounded-md bg-radial-[ellipse_at_bottom] from-default-text from-10% to-transparent to-80% opacity-10"
+                        ></div>
+                        <svg
+                            id="downIcon"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="size-6"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="m9 12.75 3 3m0 0 3-3m-3 3v-7.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                            />
+                        </svg>
+                        <label for="#downIcon">Scroll For More Content</label>
+                    </div>
+                </div>
+
+                <!-- Return To Top Button -->
+                <a
+                    id="returnToTop"
+                    href="#hero"
+                    class="fixed right-0 bottom-0 z-10 mr-8 mb-8 origin-bottom-right transition-all duration-200 ease-[cubic-bezier(0.68,-0.55,0.265,1.3)]"
+                >
+                    <div
+                        class="w-fit rounded-md bg-default-bg p-2 outline outline-inherit"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="size-6"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="m15 11.25-3-3m0 0-3 3m3-3v7.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                            />
+                        </svg>
+                    </div>
+                </a>
+            </section>
+
+            <!-- About Me Section -->
+            <section id="about-me" class="animatedTitle mb-32 flex flex-col">
+                <div class="text-end">
+                    <h1>About Me</h1>
+                </div>
+                <div class="padCol flex flex-1 items-end gap-x-4">
+                    <div class="flex w-1/2 flex-col justify-end self-stretch">
+                        <div
+                            class="flex flex-1 content-end justify-start self-stretch pb-4"
+                        >
+                            <div
+                                id="aboutTerminal1"
+                                class="flex-1 origin-bottom-left self-stretch"
+                            ></div>
+                        </div>
+                        <div>
+                            <!-- The text will fly in the from the left and it will resolve from random symbols -->
+                            <h3>
+                                A software engineering student. Building things
+                                that just plain work.
+                                <span
+                                    class="opacity-10 hover:text-accent hover:opacity-100"
+                                    >(hopefully)</span
+                                >
+                            </h3>
+                            <br />
+                            <h3>
+                                I like learning. Whether it be the workings of a
+                                neural network, or how a pair of parallel
+                                resistors change the behaviour of a circuit.
+                            </h3>
+                            <br />
+                            <div>
+                                <blockquote>
+                                    "If it ain't broken, tweak it till it is."
+                                </blockquote>
+                                <label>- Someone</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        class="flex flex-1 flex-col items-center justify-center self-stretch ps-16 pb-32"
+                    >
+                        <model-viewer
+                            class="h-150 w-150"
+                            src="/3d/logo3d.glb"
+                            alt="3D logo"
+                            auto-rotate
+                            rotation-per-second="20deg"
+                            interaction-prompt="none"
+                            disable-zoom
+                            loading="lazy"
+                            shadow-intensity="0.7"
+                            shadow-blur="0.9"
+                        >
+                        </model-viewer>
+                    </div>
+                </div>
+            </section>
+
+                        <!-- Projects Section -->
+            <section
+                id="projects"
+                class="animatedTitle flex flex-col"
+                aria-label="Projects"
+            >
+                <div class="text-end">
+                    <h1>What I've Built</h1>
+                </div>
+                <div class="padCol flex flex-1 flex-col gap-y-6">
+                    <!-- Tabs -->
+                    <div
+                        class="proj-tabs flex justify-center gap-4"
+                        role="tablist"
+                        aria-label="Project categories"
+                    >
+                        <button
+                            type="button"
+                            id="tab-software"
+                            data-tab="software"
+                            class="proj-tab is-active cursor-pointer rounded-md bg-default-bg px-4 py-1 font-code text-[15px] outline outline-inherit transition-colors duration-200 ease-in-out hover:bg-default-hover-bg"
+                            role="tab"
+                            aria-selected="true"
+                            aria-controls="panel-software"
+                        >
+                            ~/software-dev
+                        </button>
+                        <button
+                            type="button"
+                            id="tab-design"
+                            data-tab="design"
+                            class="proj-tab cursor-pointer rounded-md bg-default-bg px-4 py-1 font-code text-[15px] outline outline-inherit transition-colors duration-200 ease-in-out hover:bg-default-hover-bg"
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="panel-design"
+                            tabindex="-1"
+                        >
+                            ~/graphic-design
+                        </button>
+                    </div>
+
+                    <!-- Software tab panel -->
+                    <div
+                        id="panel-software"
+                        data-panel="software"
+                        role="tabpanel"
+                        aria-labelledby="tab-software"
+                        class="proj-software flex flex-1 flex-col"
+                    >
+                        <div class="flex flex-1 flex-col items-stretch gap-x-8 lg:flex-row">
+                            <!-- Filesystem tree (left) -->
+                            <div
+                                id="projTreeDiv"
+                                class="flex shrink-0 flex-col justify-center lg:w-64"
+                            ></div>
+
+                            <!-- Stacked card deck (right) -->
+                            <div
+                                id="projCards"
+                                class="proj-cards relative flex min-h-[30rem] flex-1 items-center justify-center self-stretch perspective-normal"
+                            >
+                                <!-- Cards are injected here -->
+                            </div>
+                        </div>
+
+                        <!-- Deck chrome -->
+                        <div class="proj-deck-ui mt-4 flex items-center justify-center gap-x-6">
+                            <button
+                                type="button"
+                                data-action="deck-prev"
+                                class="proj-deck-btn rounded-md bg-default-bg px-3 py-1.5 outline outline-inherit transition-colors duration-200 ease-in-out hover:bg-default-hover-bg disabled:cursor-not-allowed disabled:opacity-40"
+                                aria-label="Previous project"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
+                            </button>
+                            <span
+                                data-slot="deck-counter"
+                                class="min-w-16 text-center"
+                                aria-hidden="true"
+                            ></span>
+                            <button
+                                type="button"
+                                data-action="deck-next"
+                                class="proj-deck-btn rounded-md bg-default-bg px-3 py-1.5 outline outline-inherit transition-colors duration-200 ease-in-out hover:bg-default-hover-bg disabled:cursor-not-allowed disabled:opacity-40"
+                                aria-label="Next project"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+                            </button>
+                            <button
+                                type="button"
+                                data-action="deck-skip"
+                                class="proj-skip-chip is-hidden absolute bottom-4 end-8 rounded-md bg-default-hover-bg px-3 py-1.5 font-code text-[14px] text-default-bg outline outline-inherit transition-opacity duration-200"
+                            >
+                                skip deck — continue
+                                <span aria-hidden="true">&darr;</span>
+                            </button>
+                            <span
+                                data-slot="deck-status"
+                                class="sr-only"
+                                role="status"
+                                aria-live="polite"
+                            ></span>
+                        </div>
+                        <p class="proj-deck-hint mt-1 text-center">
+                            scroll / swipe / arrows move through the deck
+                            &mdash; scroll past the last card to continue down
+                        </p>
+                    </div>
+
+                    <!-- Graphic design tab panel -->
+                    <div
+                        id="panel-design"
+                        data-panel="design"
+                        role="tabpanel"
+                        aria-labelledby="tab-design"
+                        class="proj-design flex-1"
+                        hidden
+                    >
+                        <div
+                            data-slot="design-grid"
+                            class="flex flex-1 items-center justify-center"
+                        ></div>
+                    </div>
+                </div>
+
+                <!-- Design details panel root (fixed overlay) -->
+                <div data-slot="design-panel"></div>
+            </section>
+
+            <!-- Skills Section -->
+            <section
+                id="skills"
+                class="animatedTitle flex flex-col"
+                aria-label="Skills"
+            >
+                <div class="text-end">
+                    <h1>What I Can Do</h1>
+                </div>
+                <div class="padCol flex flex-1 flex-col justify-center">
+                    <!-- Hyprland-style tiling desktop; windows render from skills.json -->
+                    <div
+                        id="skillsDesktop"
+                        class="hypr-desktop flex flex-col gap-y-4"
+                        aria-label="Skills — window manager"
+                    ></div>
+                </div>
+            </section>
+            <!-- Experience Section -->
+            <section
+                id="experience"
+                class="animatedTitle flex flex-col"
+                aria-label="Experience"
+            >
+                <div class="text-end">
+                    <h1>What I Did</h1>
+                </div>
+                <div class="padCol flex flex-1 flex-col justify-center">
+                    <div
+                        data-slot="experience-log"
+                        class="xp-host mx-auto flex w-full max-w-4xl flex-col gap-y-6"
+                    ></div>
+                </div>
+            </section>
+
+            <!-- Contact Section -->
+            <section
+                id="contact"
+                class="animatedTitle flex flex-col"
+                aria-label="Contact"
+            >
+                <div class="text-end">
+                    <h1>Get In Touch</h1>
+                </div>
+                <div class="flex flex-1 flex-col lg:flex-row">
+                    <div class="flex flex-1 items-center justify-center">
+                        <div
+                            class="contact-visual aspect-4/5 w-1/2 rounded-md bg-[url(/images/dark.webp)] bg-cover bg-center bg-no-repeat"
+                            role="img"
+                            aria-label="Screenshot of a dark desktop setup"
+                        ></div>
+                    </div>
+                    <div
+                        class="contact-side flex flex-1 flex-col items-center justify-center gap-y-6 p-4"
+                    >
+                        <p class="contact-tagline max-w-prose text-center text-[16px] opacity-80">
+                            The fastest channel is the form &mdash; it lands
+                            straight in my inbox. Code lives on GitHub.
+                        </p>
+                        <div class="flex flex-col items-stretch gap-y-3">
+                            <button
+                                type="button"
+                                data-action="open-contact"
+                                class="contact-open cursor-pointer rounded-md bg-default-text px-6 py-3 text-default-bg transition-colors duration-200 ease-in-out hover:bg-default-hover-bg"
+                            >
+                                open contact form
+                            </button>
+                            <a
+                                class="contact-link rounded-md bg-default-bg px-6 py-3 text-center outline outline-inherit transition-colors duration-200 ease-in-out hover:bg-default-hover-bg"
+                                href="https://www.github.com/FrenZy-1"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                github/FrenZy-1
+                                <span class="sr-only">(opens in a new tab)</span>
+                            </a>
+                        </div>
+                        <p class="text-center text-[11.331px] text-default-label-text italic">
+                            responses usually go to the email you provide
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+<!-- Footer -->
+            <!-- Will use some kind of intersection obs to appear from the bottom when page fully scrolled. Will push return to top button upwards until final height reached. -->
+            <!-- <footer
+                class="sticky rounded-md bg-default-label-bg p-3 text-center"
+            >
+                <p>FrenZy_1 Ltd.</p>
+            </footer> -->
+        </div>
+
+
+        <!-- Contact popup (terminal-styled native dialog) -->
+        <dialog
+            id="contactDialog"
+            class="contact-dialog rounded-md bg-default-bg text-default-text outline outline-inherit backdrop:bg-black/60"
+            aria-labelledby="contactDialogTitle"
+        >
+            <div class="contact-dialog__inner flex w-[min(30rem,92vw)] flex-col gap-y-5">
+                <header class="flex items-center justify-between gap-x-4">
+                    <div>
+                        <h2 id="contactDialogTitle" class="text-2xl">new-message.sh</h2>
+                        <label class="mt-0.5 block">direct line to my inbox</label>
+                    </div>
+                    <button
+                        type="button"
+                        data-action="close-contact"
+                        class="contact-close cursor-pointer rounded-md bg-default-bg p-2 outline outline-inherit transition-colors duration-200 ease-in-out hover:bg-default-hover-bg"
+                        aria-label="Close contact form"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                    </button>
+                </header>
+
+                <form id="contactForm" novalidate class="flex flex-col gap-y-3">
+                    <div class="contact-field">
+                        <label class="contact-label" for="contactName">Name</label>
+                        <input
+                            class="contact-input"
+                            id="contactName"
+                            name="name"
+                            type="text"
+                            autocomplete="name"
+                            maxlength="100"
+                            required
+                        />
+                        <p class="contact-form__error" data-error-for="name" hidden></p>
+                    </div>
+
+                    <div class="contact-field">
+                        <label class="contact-label" for="contactEmail">Email</label>
+                        <input
+                            class="contact-input"
+                            id="contactEmail"
+                            name="email"
+                            type="email"
+                            autocomplete="email"
+                            maxlength="200"
+                            required
+                        />
+                        <p class="contact-form__error" data-error-for="email" hidden></p>
+                    </div>
+
+                    <div class="contact-field">
+                        <label class="contact-label" for="contactSubject">Subject</label>
+                        <input
+                            class="contact-input"
+                            id="contactSubject"
+                            name="subject"
+                            type="text"
+                            maxlength="150"
+                            required
+                        />
+                        <p class="contact-form__error" data-error-for="subject" hidden></p>
+                    </div>
+
+                    <div class="contact-field">
+                        <label class="contact-label" for="contactMessage">Message</label>
+                        <textarea
+                            class="contact-input contact-input--area"
+                            id="contactMessage"
+                            name="message"
+                            rows="5"
+                            maxlength="5000"
+                            required
+                        ></textarea>
+                        <p class="contact-form__error" data-error-for="message" hidden></p>
+                    </div>
+
+                    <!-- Honeypot: hidden from humans, bots love filling it -->
+                    <div class="contact-honeypot" aria-hidden="true">
+                        <label for="contactWebsite">Website</label>
+                        <input
+                            id="contactWebsite"
+                            name="website"
+                            type="text"
+                            tabindex="-1"
+                            autocomplete="off"
+                        />
+                    </div>
+
+                    <p
+                        class="contact-form__status"
+                        data-slot="form-status"
+                        hidden
+                    ></p>
+
+                    <button
+                        type="submit"
+                        class="contact-submit cursor-pointer self-start rounded-md bg-default-text px-5 py-2 text-default-bg transition-colors duration-200 ease-in-out hover:bg-default-hover-bg disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        send message
+                    </button>
+                </form>
+
+                <div
+                    class="contact-success flex flex-col items-center gap-y-4 py-6 text-center"
+                    data-slot="form-success"
+                    hidden
+                >
+                    <p class="font-code text-[15px] text-default-success-text">
+                        message queued &mdash; thank you.
+                    </p>
+                    <pre class="font-code text-[14px] opacity-70" aria-hidden="true">exit 0</pre>
+                    <div class="flex gap-x-3">
+                        <button
+                            type="button"
+                            data-action="contact-again"
+                            class="rounded-md bg-default-bg px-4 py-2 outline outline-inherit transition-colors duration-200 ease-in-out hover:bg-default-hover-bg"
+                        >
+                            write another
+                        </button>
+                        <button
+                            type="button"
+                            data-action="close-contact"
+                            class="rounded-md bg-default-text px-4 py-2 text-default-bg transition-colors duration-200 ease-in-out hover:bg-default-hover-bg"
+                        >
+                            close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </dialog>
+
+        <script type="module" src="/src/main.js"></script>
+    </body>
+</html>

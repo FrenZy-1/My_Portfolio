@@ -1,0 +1,28 @@
+{
+    "entries": [
+        {
+            "id": "plan-d-studios",
+            "organization": "Plan D Studios (Pvt) Ltd",
+            "location": "Islamabad",
+            "role": "Frontend & Backend Developer Intern",
+            "dateStart": "2025-06",
+            "dateEnd": "2025-09",
+            "dateLabel": "Jun 2025 — Sep 2025",
+            "achievements": [
+                {
+                    "text": "Built responsive web interfaces with HTML5, CSS3, JavaScript, and Bootstrap, improving UI consistency by 20% across client products; applied PHP for server-side tasks.",
+                    "highlights": ["20%"]
+                },
+                {
+                    "text": "Delivered reusable UI components with the design team, accelerating product delivery by 10%.",
+                    "highlights": ["10%"]
+                },
+                {
+                    "text": "Completed all tasks on schedule; performance exceeded expectations per the completion certificate.",
+                    "highlights": []
+                }
+            ],
+            "certificate": null
+        }
+    ]
+}

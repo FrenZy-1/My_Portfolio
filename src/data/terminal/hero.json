@@ -1,0 +1,190 @@
+{
+    "sequence": [
+        [
+            {
+                "type": "command",
+                "text": ["git status"]
+            },
+            {
+                "type": "output",
+                "lines": [
+                    {
+                        "segments": [
+                            {
+                                "text": ["On branch "]
+                            },
+                            {
+                                "text": ["unemployed"],
+                                "class": "text-default-success-text"
+                            }
+                        ]
+                    },
+                    {
+                        "segments": [
+                            {
+                                "text": ["Changes not staged for commit:"]
+                            }
+                        ]
+                    },
+                    {
+                        "segments": [
+                            {
+                                "text": ["    created: employment/job.html"],
+                                "class": "text-error"
+                            }
+                        ]
+                    },
+                    {
+                        "segments": [
+                            {
+                                "text": ["    created: bankAccount/money.js"],
+                                "class": "text-error"
+                            }
+                        ]
+                    },
+                    {
+                        "segments": [
+                            {
+                                "text": ["    deleted: unemployment/"],
+                                "class": "text-error"
+                            }
+                        ]
+                    },
+                    {
+                        "segments": [
+                            {
+                                "text": [""]
+                            }
+                        ]
+                    },
+                    {
+                        "segments": [
+                            {
+                                "text": ["(use "]
+                            },
+                            {
+                                "text": ["\"git add <file>...\""],
+                                "class": "text-default-success-text"
+                            },
+                            {
+                                "text": [" to update what will be committed)"]
+                            }
+                        ]
+                    },
+
+                    {
+                        "segments": [
+                            {
+                                "text": [""]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "command",
+                "text": ["git add ."]
+            },
+            {
+                "type": "command",
+                "text": ["git commit -m \\"]
+            },
+            {
+                "type": "draft",
+                "prompt": "> ",
+                "text": [""],
+                "drafts": [
+                    "Hired.",
+                    "refactor: Deleted unemployment.",
+                    "feat: Employed."
+                ]
+            },
+            {
+                "type": "output",
+                "lines": [
+                    {
+                        "segments": [
+                            {
+                                "text": ["[unemployed "]
+                            },
+                            {
+                                "text": ["abc12345"],
+                                "class": "text-information"
+                            },
+                            {
+                                "text": ["] feat: Employed."]
+                            }
+                        ]
+                    },
+                    {
+                        "segments": [
+                            {
+                                "text": ["8 files changed"],
+                                "class": "underline"
+                            },
+                            {
+                                "text": [", "]
+                            },
+                            {
+                                "text": ["142 insertions(+)"],
+                                "class": "text-default-success-text"
+                            },
+                            {
+                                "text": [", "]
+                            },
+                            {
+                                "text": ["426 deletions(-)"],
+                                "class": "text-error"
+                            }
+                        ]
+                    },
+                    {
+                        "segments": [
+                            {
+                                "text": [
+                                    "    create mode 100644 /employment/job.html"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "segments": [
+                            {
+                                "text": [
+                                    "    create mode 100644 /bankAccount/money.js"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "segments": [
+                            {
+                                "text": ["    delete mode 100644 /unemployment"]
+                            }
+                        ]
+                    },
+                    {
+                        "segments": [
+                            {
+                                "text": [""]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "mistype",
+                "text": ["git "],
+                "drafts": ["brac", "branh -n", "branch -m employed"]
+            },
+            {
+                "type": "command",
+                "text": ["exit"]
+            },
+            {
+                "type": "command",
+                "text": [""]
+            }
+        ]
+    ]
+}

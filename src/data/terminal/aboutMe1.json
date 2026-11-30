@@ -1,0 +1,88 @@
+{
+    "sequence": [[
+        {
+            "type": "command",
+            "text": ["whoami"]
+        },
+        {
+            "type": "output",
+            "lines": [
+                {
+                    "segments": [
+                        {
+                            "text": [""]
+                        }
+                    ]
+                },
+                {
+                    "segments": [
+                        {
+                            "text": ["Qasim Abdul Qadeer"],
+                            "class": "text-default-text text-5xl font-heading"
+                        }
+                    ]
+                },
+                {
+                    "segments": [
+                        {
+                            "text": ["(FrenZy_1)"],
+                            "class": "text-default-text"
+                        }
+                    ]
+                },
+                {
+                    "segments": [
+                        {
+                            "text": [""]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "command",
+            "text": ["cd intro/firstLine/"]
+        },
+        {
+            "type": "command",
+            "path": "~/intro/firstLine",
+            "text": ["./greet"]
+        },
+        {
+            "type": "output",
+            "lines": [
+                {
+                    "segments": [
+                        {
+                            "text": [""]
+                        }
+                    ]
+                },
+                {
+                    "segments": [
+                        {
+                            "text": ["Nice to meet you!"],
+                            "class": "text-default-success-text text-3xl font-heading"
+                        }
+                    ]
+                },
+                {
+                    "segments": [
+                        {
+                            "text": [""]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "command",
+            "path": "~/intro/firstLine",
+            "text": ["cd"]
+        },
+        {
+            "type": "command",
+            "text": [""]
+        }]
+    ]
+}

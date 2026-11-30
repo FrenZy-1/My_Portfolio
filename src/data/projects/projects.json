@@ -1,0 +1,53 @@
+{
+    "index": [
+        {
+            "softwareDev": [
+                {
+                    "Name": "Neural Noir",
+                    "Description": "A PDCurses based text adventure.",
+                    "URL": "https://www.github.com/FrenZy-1/Neural-Noir",
+                    "Date": "2025"
+                },
+                {
+                    "Name": "Chronometris",
+                    "Description": "A Qt based pomodoro timer.",
+                    "URL": "https://www.github.com/FrenZy-1/Chronometris",
+                    "Date": "2025"
+                },
+                {
+                    "Name": "OffCom",
+                    "Description": "A Peer-To-Peer voice communication web app.",
+                    "URL": "https://www.github.com/FrenZy-1/OffCom",
+                    "Date": "2026"
+                },
+                {
+                    "Name": "Servis AI",
+                    "Description": "A AI based service finder app.",
+                    "URL": "https://www.github.com/Hvzaifa/servis-ai",
+                    "Date": "2026"
+                },
+                {
+                    "Name": "CLISM",
+                    "Description": "A CLI system monitor with timeline snapshots and extensive resource usage details.",
+                    "URL": "https://github.com/XPSTARTS/CLISM",
+                    "Date": "2026"
+                },
+                {
+                    "Name": "Water Simulation",
+                    "Description": "A spring mass system based water simulation.",
+                    "URL": "https://www.github.com/FrenZy-1/Grid-Water-Simulation",
+                    "Date": "2026"
+                },
+                {
+                    "Name": "Mock Terminal",
+                    "Description": "A mock terminal with staggered output display.",
+                    "URL": "",
+                    "Date": "2026"
+                }
+            ]
+        },
+        {
+            "graphicDesign": []
+        }
+    ]
+}

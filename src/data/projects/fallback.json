@@ -1,0 +1,97 @@
+{
+    "_comment": "Static fallback snapshot of repository metadata, captured from GitHub's public search index. Used only when the live proxy is unreachable AND no localStorage cache exists. All values below are real values returned by GitHub; languages byte-counts are deliberately absent (null) because byte totals can only come from the live /languages endpoint — the UI renders 'language data unavailable' instead of inventing percentages.",
+    "_fetchedAt": "2026-11-29T17:15:00Z",
+    "_source": "api.github.com/search/repositories + code-search language probes",
+    "repos": {
+        "FrenZy-1/Neural-Noir": {
+            "repo": {
+                "name": "Neural-Noir",
+                "full_name": "FrenZy-1/Neural-Noir",
+                "description": "A curses based text adventure game.",
+                "html_url": "https://github.com/FrenZy-1/Neural-Noir",
+                "stargazers_count": 0,
+                "forks_count": 0,
+                "language": "C++",
+                "topics": ["game-2d", "game-development", "gamedev", "games"],
+                "updated_at": "2026-09-05T17:47:27Z"
+            },
+            "languages": null,
+            "detectedLanguages": ["C++"]
+        },
+        "FrenZy-1/Chronometris": {
+            "repo": {
+                "name": "Chronometris",
+                "full_name": "FrenZy-1/Chronometris",
+                "description": "The app for the ChronoFocus timer. A semester project.",
+                "html_url": "https://github.com/FrenZy-1/Chronometris",
+                "stargazers_count": 0,
+                "forks_count": 0,
+                "language": "QML",
+                "topics": ["cross-platform", "lowlevel", "lowlevelprogramming", "mobile-first", "qml", "qml-applications", "qml-module", "responsive", "responsive-design", "responsive-layout"],
+                "updated_at": "2026-09-05T17:54:00Z"
+            },
+            "languages": null,
+            "detectedLanguages": ["QML", "C++"]
+        },
+        "FrenZy-1/OffCom": {
+            "repo": {
+                "name": "OffCom",
+                "full_name": "FrenZy-1/OffCom",
+                "description": "A fully offline mesh communication app.",
+                "html_url": "https://github.com/FrenZy-1/OffCom",
+                "stargazers_count": 1,
+                "forks_count": 0,
+                "language": "JavaScript",
+                "topics": ["communication", "mesh", "peer-to-peer", "peer2peer", "webrtc", "webrtc-signaling", "websockets", "websockets-client", "websockets-server"],
+                "updated_at": "2026-11-29T14:51:40Z"
+            },
+            "languages": null,
+            "detectedLanguages": ["JavaScript", "HTML", "CSS"]
+        },
+        "Hvzaifa/servis-ai": {
+            "repo": {
+                "name": "servis-ai",
+                "full_name": "Hvzaifa/servis-ai",
+                "description": null,
+                "html_url": "https://github.com/Hvzaifa/servis-ai",
+                "stargazers_count": 3,
+                "forks_count": 2,
+                "language": "Dart",
+                "topics": [],
+                "updated_at": "2026-09-10T11:21:14Z"
+            },
+            "languages": null,
+            "detectedLanguages": ["Dart", "Kotlin"]
+        },
+        "XPSTARTS/CLISM": {
+            "repo": {
+                "name": "CLISM",
+                "full_name": "XPSTARTS/CLISM",
+                "description": "A CLI system montior, with timeline snapshotsand extensive resource usage details.",
+                "html_url": "https://github.com/XPSTARTS/CLISM",
+                "stargazers_count": 2,
+                "forks_count": 0,
+                "language": "Python",
+                "topics": ["cli", "monitoring", "monitoring-tool", "process-management", "python", "python3", "system-stats"],
+                "updated_at": "2026-09-30T07:42:48Z"
+            },
+            "languages": null,
+            "detectedLanguages": ["Python"]
+        },
+        "FrenZy-1/Grid-Water-Simulation": {
+            "repo": {
+                "name": "Grid-Water-Simulation",
+                "full_name": "FrenZy-1/Grid-Water-Simulation",
+                "description": "A grid based water surface simulation coded in vanilla js.",
+                "html_url": "https://github.com/FrenZy-1/Grid-Water-Simulation",
+                "stargazers_count": 1,
+                "forks_count": 0,
+                "language": "JavaScript",
+                "topics": [],
+                "updated_at": "2026-08-18T11:21:48Z"
+            },
+            "languages": null,
+            "detectedLanguages": ["JavaScript", "HTML", "CSS"]
+        }
+    }
+}

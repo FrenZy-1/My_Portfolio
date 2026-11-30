@@ -1,0 +1,76 @@
+{
+    "groups": [
+        {
+            "id": "languages",
+            "title": "Languages & Web Fundamentals",
+            "windowClass": "win-languages",
+            "workspace": "1",
+            "path": "~/skills/langs",
+            "skills": [
+                "Python",
+                "Java",
+                "C#",
+                "SQL",
+                "TypeScript",
+                "JavaScript",
+                "C++",
+                "C",
+                "Kotlin",
+                "PHP",
+                "HTML5",
+                "CSS3"
+            ]
+        },
+        {
+            "id": "frameworks",
+            "title": "Frameworks & Networking",
+            "windowClass": "win-frameworks",
+            "workspace": "2",
+            "path": "~/skills/frameworks",
+            "skills": [
+                "FastAPI",
+                "React",
+                "Tailwind CSS",
+                "Bootstrap",
+                "Qt6/QML",
+                "REST APIs",
+                "WebSockets",
+                "WebRTC"
+            ]
+        },
+        {
+            "id": "tools",
+            "title": "Tools & Platforms",
+            "windowClass": "win-tools",
+            "workspace": "3",
+            "path": "~/skills/tools",
+            "skills": [
+                "Git",
+                "GitHub",
+                "GitHub Actions",
+                "Docker",
+                "CMake",
+                "Visual Studio",
+                "VS Code",
+                "Android Studio",
+                "IntelliJ IDEA",
+                "Cisco Packet Tracer",
+                "Termux"
+            ]
+        },
+        {
+            "id": "concepts",
+            "title": "Concepts",
+            "windowClass": "win-concepts",
+            "workspace": "4",
+            "path": "~/skills/concepts",
+            "skills": [
+                "Asynchronous programming",
+                "Peer-to-peer networking",
+                "AI agent orchestration",
+                "Thread safety",
+                "Object-oriented programming (OOP)"
+            ]
+        }
+    ]
+}
