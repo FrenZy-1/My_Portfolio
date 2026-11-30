@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Vercel local state
+.vercel/
+
+# Environment files — secrets stay out of git. Configure them in the
+# Vercel dashboard instead (Project -> Settings -> Environment Variables).
+.env
+.env.local
+.env.*.local
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
