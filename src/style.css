@@ -389,6 +389,7 @@ model-viewer {
 .proj-tab:focus-visible,
 .proj-deck-btn:focus-visible,
 .proj-tree__item:focus-visible,
+.proj-card:focus-visible,
 .design-grid__tile:focus-visible,
 .proj-card__link:focus-visible,
 .proj-skip-chip:focus-visible,
@@ -469,7 +470,7 @@ model-viewer {
     }
 }
 
-/* Stacked card deck */
+/* Side-by-side card deck */
 .proj-cards {
     min-height: 32rem;
 }
@@ -477,6 +478,28 @@ model-viewer {
 .proj-card {
     left: 50%;
     top: 50%;
+    box-shadow: 0 24px 60px -28px rgb(0 0 0 / 0.55);
+}
+
+.proj-card.is-focused {
+    @apply cursor-pointer;
+    outline-color: color-mix(in srgb, var(--hover-bg) 55%, transparent);
+}
+
+/* Cursor-tracked glare sweep on the focused card (position driven by the
+   deck through --glare-x / --glare-y). */
+.proj-card__glare {
+    @apply pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300;
+    border-radius: inherit;
+    background: radial-gradient(
+        24rem circle at var(--glare-x, 50%) var(--glare-y, 35%),
+        color-mix(in srgb, var(--hover-bg) 24%, transparent),
+        transparent 68%
+    );
+}
+
+.proj-card.is-focused .proj-card__glare {
+    @apply opacity-100;
 }
 
 .proj-card h3 {
@@ -612,6 +635,27 @@ model-viewer {
 
 .design-panel__close {
     @apply cursor-pointer rounded-md bg-default-bg p-2 outline outline-inherit transition-colors duration-200 ease-in-out hover:bg-default-hover-bg;
+}
+
+/* Software project details panel */
+.proj-panel {
+    @apply fixed inset-y-0 right-0 z-40 w-[min(28rem,100vw)];
+}
+
+.proj-panel h4 {
+    @apply text-xl;
+}
+
+.proj-panel__stats {
+    @apply text-default-label-text;
+}
+
+.proj-panel__pending-cmd {
+    @apply font-code text-[14px] text-default-success-text;
+}
+
+.proj-panel__close {
+    @apply shrink-0 cursor-pointer rounded-md bg-default-bg p-2 outline outline-inherit transition-colors duration-200 ease-in-out hover:bg-default-hover-bg;
 }
 
 /* ------------------------------------------------------------------------ */
@@ -894,6 +938,8 @@ model-viewer {
 
 @media (prefers-reduced-motion: reduce) {
     .proj-card,
+    .proj-card__glare,
+    .proj-panel,
     .proj-tree__item,
     .proj-tree__cursor,
     .design-grid__tile,
