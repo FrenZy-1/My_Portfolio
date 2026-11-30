@@ -185,7 +185,7 @@ export function updateCardFromGithub(card, result) {
         // No repository data at all (local project / not found / error).
         if (stats) {
             stats
-                .querySelectorAll("[data-stat]")
+                .querySelectorAll('[data-stat]')
                 .forEach((el) => el.classList.add("hidden"));
         }
         if (langTag) {
