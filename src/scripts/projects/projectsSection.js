@@ -1,12 +1,14 @@
 /**
  * Projects section orchestrator.
  *
- * - Two tabs: "software" (tree + stacked card deck with section-scoped wheel
- *   navigation) and "graphic-design" (visual grid + details panel).
+ * - Two tabs: "software" (tree + side-by-side card row with section-scoped
+ *   wheel navigation) and "graphic-design" (visual grid + details panel).
  * - The deck's wheel interaction temporarily stops Lenis while the section is
  *   engaged and releases it at the deck boundaries — the visitor can never
  *   become trapped: wheel past the ends, Escape, the skip chip, the tree,
  *   and the prev/next buttons all provide a way out or through.
+ * - Activating the focused card (click / Enter) opens the project details
+ *   panel and hands input control over until it closes.
  */
 
 import { lenis, snap } from "../lenis.js";
@@ -14,6 +16,7 @@ import { normalizeWheelDelta, prefersReducedMotion } from "../utils/prefs.js";
 
 import { buildCard, updateCardFromGithub } from "./projectCard.js";
 import { ProjectDeck } from "./projectDeck.js";
+import { ProjectDetailsPanel } from "./projectDetails.js";
 import { ProjectTree } from "./projectTree.js";
 import { buildDesignGrid, DesignDetailsPanel } from "./designGrid.js";
 import { onRepoData, parseRepoUrl, requestRepo, warmCache } from "./githubService.js";
@@ -227,6 +230,7 @@ export function initProjects() {
     const statusLive = section.querySelector('[data-slot="deck-status"]');
     const designGridHost = section.querySelector('[data-slot="design-grid"]');
     const designPanelRoot = section.querySelector('[data-slot="design-panel"]');
+    const projectPanelRoot = section.querySelector('[data-slot="project-panel"]');
 
     /* ---------------- software tab: cards + tree + deck ---------------- */
 
@@ -267,7 +271,10 @@ export function initProjects() {
     deckPrev?.addEventListener("click", () => deck.prev());
     deckNext?.addEventListener("click", () => deck.next());
 
-    // Async GitHub data: fill cards as the pipeline resolves.
+    // Async GitHub data: fill cards as the pipeline resolves and keep the
+    // latest result per repo so the details panel can show live stats.
+    const githubResults = new Map();
+
     software.forEach((project, i) => {
         const repoKey = parseRepoUrl(project.URL);
         if (!repoKey) {
@@ -275,7 +282,10 @@ export function initProjects() {
             return;
         }
 
-        const fill = (result) => updateCardFromGithub(cards[i], result);
+        const fill = (result) => {
+            githubResults.set(repoKey, result);
+            updateCardFromGithub(cards[i], result);
+        };
         onRepoData(repoKey, fill);
         requestRepo(repoKey).then(fill).catch(() => {
             /* failures resolve to fallback data internally */
@@ -304,6 +314,62 @@ export function initProjects() {
     });
 
     skipChip?.addEventListener("click", () => controller.release("forward"));
+
+    /* ---------------- details panel (focused card) ---------------- */
+
+    const projectPanel = new ProjectDetailsPanel(projectPanelRoot, {
+        onClose: () => controller.evaluate(),
+    });
+
+    const openDetails = (index, trigger) => {
+        const project = software[index];
+        if (!project) return;
+
+        // The panel owns input while it is open; hand scroll control back
+        // first so the deck controller does not fight it.
+        controller.disengage();
+
+        const repoKey = parseRepoUrl(project.URL);
+        projectPanel.open(
+            {
+                project,
+                repoKey,
+                github: githubResults.get(repoKey) ?? null,
+                index,
+                total: software.length,
+            },
+            trigger,
+        );
+    };
+
+    // Whole-card activation: click/Enter on the focused card opens the
+    // details panel; a neighbour card is focused instead. The repository
+    // link inside the card keeps its own click.
+    const cardFromEvent = (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        const card = target?.closest(".proj-card");
+        return card && deckHost.contains(card) ? card : null;
+    };
+
+    deckHost.addEventListener("click", (event) => {
+        const card = cardFromEvent(event);
+        if (!card || event.target.closest("a")) return;
+
+        const index = Number(card.dataset.projectIndex);
+        if (index === deck.currentIndex) openDetails(index, card);
+        else deck.goTo(index);
+    });
+
+    deckHost.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        const card = cardFromEvent(event);
+        if (!card) return;
+
+        event.preventDefault();
+        const index = Number(card.dataset.projectIndex);
+        if (index === deck.currentIndex) openDetails(index, card);
+        else deck.goTo(index);
+    });
 
     /* ---------------- tabs ---------------- */
 
@@ -364,6 +430,7 @@ export function initProjects() {
             controller.destroy();
             deck.destroy();
             tree.destroy();
+            projectPanel.destroy();
             designPanel.destroy();
             deckHost.innerHTML = "";
         },
