@@ -5,6 +5,12 @@
  * (stars, forks, top-3 language percentage bars) fill in asynchronously via
  * the githubService pipeline. When data is unavailable, honest placeholder
  * states are rendered — fabricated statistics never appear.
+ *
+ * Card interaction model (the deck owns positions):
+ *   - the focused card is clickable / Enter-activatable and opens the
+ *     project details panel (delegated in projectsSection.js);
+ *   - a neighbour card click focuses it instead;
+ *   - the repository link inside the card keeps its own click.
  */
 
 import { escapeHtml } from "../utils/prefs.js";
@@ -35,7 +41,8 @@ function statChip(icon, value, label) {
     `;
 }
 
-function languageBars(languages) {
+/** Top-3 language percentage bars from /languages byte counts. */
+export function languageBars(languages) {
     const top = languagePercentages(languages, 3);
     if (top.length === 0) return null;
 
@@ -74,15 +81,23 @@ function detectedTags(detected) {
 export function buildCard(project, index, total) {
     const card = document.createElement("article");
     card.className =
-        "proj-card absolute flex h-fit w-[min(37.5rem,90vw)] flex-col gap-y-5 rounded-md bg-default-bg p-5 outline outline-inherit will-change-transform";
+        "proj-card absolute flex h-fit w-[min(33rem,78vw)] flex-col gap-y-5 overflow-hidden rounded-lg bg-default-bg p-5 outline outline-inherit will-change-transform";
     card.dataset.projectIndex = String(index);
     card.dataset.name = project.Name ?? "";
+    card.tabIndex = 0;
+    card.setAttribute("aria-haspopup", "dialog");
+    card.setAttribute(
+        "aria-label",
+        `${project.Name ?? `project ${index + 1}`} — Enter opens details, arrow keys move the deck`,
+    );
 
     const hasRepo = Boolean(project.URL);
     const repoKey = hasRepo ? extractRepoKey(project.URL) : null;
 
     card.innerHTML = `
-        <header class="flex items-start justify-between gap-x-4">
+        <div class="proj-card__glare" aria-hidden="true"></div>
+
+        <header class="relative flex items-start justify-between gap-x-4">
             <div class="min-w-0">
                 <h3 class="truncate-none leading-tight">${escapeHtml(project.Name)}</h3>
                 <label class="block truncate">${escapeHtml(repoPath(repoKey))}</label>
@@ -93,17 +108,17 @@ export function buildCard(project, index, total) {
             </div>
         </header>
 
-        <p class="text-[16px] leading-snug opacity-90">${escapeHtml(project.Description ?? "")}</p>
+        <p class="relative text-[16px] leading-snug opacity-90">${escapeHtml(project.Description ?? "")}</p>
 
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 proj-card__stats" aria-label="Repository statistics">
+        <div class="relative flex flex-wrap items-center gap-x-5 gap-y-2 proj-card__stats" aria-label="Repository statistics">
             ${statChip(starIcon, "—", "stars")}
             ${statChip(forkIcon, "—", "forks")}
             <span class="proj-card__lang-tag proj-card__lang-tag--pending" data-slot="primary-lang">…</span>
         </div>
 
-        <div data-slot="languages"></div>
+        <div class="relative" data-slot="languages"></div>
 
-        <footer class="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <footer class="relative mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             ${
                 hasRepo
                     ? `<a class="proj-card__link" href="${escapeHtml(project.URL)}" target="_blank" rel="noopener noreferrer">
@@ -170,7 +185,7 @@ export function updateCardFromGithub(card, result) {
         // No repository data at all (local project / not found / error).
         if (stats) {
             stats
-                .querySelectorAll('[data-stat]')
+                .querySelectorAll("[data-stat]")
                 .forEach((el) => el.classList.add("hidden"));
         }
         if (langTag) {
@@ -189,11 +204,11 @@ export function updateCardFromGithub(card, result) {
                 // Real languages detected in the snapshot, but byte counts are
                 // only available live — tags without percentages, honestly.
                 langsSlot.innerHTML =
-                    tags + `<label class="block pt-1">language share available when online</label>`;
+                    tags + `<label class="relative block pt-1">language share available when online</label>`;
             } else if (result.status === "none") {
                 langsSlot.innerHTML = "";
             } else {
-                langsSlot.innerHTML = `<label class="block">language data unavailable</label>`;
+                langsSlot.innerHTML = `<label class="relative block">language data unavailable</label>`;
             }
         }
     }
