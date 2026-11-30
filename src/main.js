@@ -1,5 +1,7 @@
 import "./style.css";
 
+import { inject } from "@vercel/analytics";
+
 import { App } from "./background/js/app.js";
 import { Theme } from "./background/js/theme/theme.js";
 
@@ -184,3 +186,6 @@ const experienceInstance = initExperience();
 const contactInstance = initContact();
 
 initSnap();
+
+// Initialize Vercel Web Analytics
+inject();
