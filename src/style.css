@@ -237,6 +237,127 @@
     }
 }
 
+/* ------------------------------------------------------------------ */
+/* Section instrument: heading flow + scroll ruler                     */
+/* ------------------------------------------------------------------ */
+
+/* The ruler replaces the native scrollbar. */
+html {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+    display: none;
+}
+
+.section-chrome {
+    @apply pointer-events-none fixed inset-0 z-30;
+}
+
+/* --- heading flow --------------------------------------------------- */
+
+.section-flow {
+    @apply pointer-events-none fixed inset-0;
+}
+
+.section-flow__word {
+    @apply absolute inset-0;
+}
+
+.section-flow__letter {
+    @apply absolute left-0 top-0 whitespace-pre;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 32px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    opacity: 0;
+    text-shadow:
+        0 0 6px var(--bg),
+        0 0 14px var(--bg);
+}
+
+/* --- scroll ruler --------------------------------------------------- */
+
+.section-ruler {
+    @apply pointer-events-none fixed bottom-0 end-0 top-0;
+    width: 3.5rem;
+}
+
+.section-ruler__window {
+    @apply pointer-events-auto absolute overflow-hidden;
+    top: 0.875rem;
+    bottom: 0.875rem;
+    right: 0.75rem;
+    width: 1.5rem;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.section-ruler__track {
+    @apply absolute left-0 top-0 w-full;
+}
+
+.section-ruler__tick {
+    @apply absolute right-0 flex items-center gap-1;
+    transform: translateY(-50%);
+    color: var(--label-text);
+}
+
+.section-ruler__tick i {
+    @apply block h-px w-1.5 bg-current;
+    opacity: 0.35;
+}
+
+.section-ruler__tick span {
+    @apply font-code text-[10px] leading-none;
+    opacity: 0.7;
+}
+
+.section-ruler__tick.is-major i {
+    @apply w-3;
+    opacity: 0.85;
+}
+
+.section-ruler__tick.is-major span {
+    opacity: 0.9;
+}
+
+.section-ruler__needle {
+    @apply absolute right-0 h-px w-full;
+    background: var(--color-information-500);
+    box-shadow: 0 0 8px var(--color-information-500);
+}
+
+.section-ruler__needle::after {
+    content: "";
+    @apply absolute -top-1 -right-0.5;
+    border-top: 0.25rem solid transparent;
+    border-bottom: 0.25rem solid transparent;
+    border-right: 0.35rem solid var(--color-information-500);
+}
+
+@media (max-width: 767px) {
+    .section-flow__letter {
+        font-size: 20px;
+    }
+
+    .section-ruler {
+        width: 2.5rem;
+    }
+
+    .section-ruler__window {
+        right: 0.375rem;
+        width: 1rem;
+    }
+
+    .section-ruler__tick span {
+        display: none;
+    }
+}
+
 /* Nav */
 #menuContainer {
     height: 0;

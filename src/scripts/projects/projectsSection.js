@@ -9,7 +9,8 @@
  *   and the prev/next buttons all provide a way out or through.
  */
 
-import { lenis, snap } from "../lenis.js";
+import { lenis } from "../lenis.js";
+import { setSnapSuppressed } from "../sectionChrome.js";
 import {
     hasFinePointer,
     normalizeWheelDelta,
@@ -31,8 +32,6 @@ import projectsJson from "../../data/projects/projects.json";
 
 const STEP_THRESHOLD = 90;
 const STEP_COOLDOWN = 425;
-/** Extra settle time before re-arming the mandatory snap after a release scroll. */
-const SNAP_SETTLE_EXTRA_MS = 150;
 
 class DeckScrollController {
     constructor({ section, deck, onNext, onPrev, onEngage, onRelease, nextTarget, prevTarget }) {
@@ -51,6 +50,7 @@ class DeckScrollController {
         this.direction = 0;
         this.lastStep = 0;
         this.dirty = false;
+        this.releaseTimer = 0;
 
         this.onWheel = this.onWheel.bind(this);
         this.onKeydown = this.onKeydown.bind(this);
@@ -100,6 +100,10 @@ class DeckScrollController {
     engage() {
         if (this.active) return;
         this.active = true;
+        // The heading flow's idle snap must stay off for the whole hijack:
+        // it would otherwise resolve a half-done peel while the deck owns
+        // the scroll.
+        setSnapSuppressed(true);
         lenis.stop();
         this.onEngage?.();
     }
@@ -108,6 +112,7 @@ class DeckScrollController {
         if (!this.active) return;
         this.active = false;
         lenis.start();
+        setSnapSuppressed(false);
         this.onRelease?.(null);
     }
 
@@ -120,19 +125,24 @@ class DeckScrollController {
         this.onRelease?.(direction);
 
         const duration = prefersReducedMotion() ? 0 : 1.1;
+        const target = direction === "forward" ? this.nextTarget : this.prevTarget;
 
-        // The mandatory Snap module recomputes its target from wheel deltas
-        // and would fight the programmatic release scroll (or overshoot to the
-        // section after the target). Suppress it for the travel time.
-        const travel = (target) => {
-            if (target == null) return;
-            snap.stop();
-            lenis.scrollTo(target, { duration });
-            window.setTimeout(() => snap.start(), duration * 1000 + SNAP_SETTLE_EXTRA_MS);
-        };
+        if (target == null) {
+            setSnapSuppressed(false);
+            return;
+        }
 
-        if (direction === "forward") travel(this.nextTarget);
-        else if (direction === "backward") travel(this.prevTarget);
+        // The release travel is programmatic: keep the snap suppressed until
+        // the landing is done so it cannot fight the scroll.
+        lenis.scrollTo(target, {
+            duration,
+            onComplete: () => setSnapSuppressed(false),
+        });
+        window.clearTimeout(this.releaseTimer);
+        this.releaseTimer = window.setTimeout(
+            () => setSnapSuppressed(false),
+            duration * 1000 + 250,
+        );
     }
 
     onWheel(event) {
@@ -200,6 +210,8 @@ class DeckScrollController {
         window.removeEventListener("scroll", this.onScroll);
         window.removeEventListener("wheel", this.onWheel);
         window.removeEventListener("keydown", this.onKeydown);
+        window.clearTimeout(this.releaseTimer);
+        setSnapSuppressed(false);
         if (this.active) lenis.start();
     }
 }

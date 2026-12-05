@@ -236,7 +236,7 @@
             <!-- About Me Section -->
             <section id="about-me" class="animatedTitle mb-32 flex flex-col">
                 <div class="text-end">
-                    <h1>About Me</h1>
+                    <h1 class="sr-only">About Me</h1>
                 </div>
                 <div class="padCol flex flex-1 items-end gap-x-4">
                     <div class="flex w-1/2 flex-col justify-end self-stretch">
@@ -300,7 +300,7 @@
                 aria-label="Projects"
             >
                 <div class="text-end">
-                    <h1>What I've Built</h1>
+                    <h1 class="sr-only">What I've Built</h1>
                 </div>
                 <div class="padCol flex flex-1 flex-col gap-y-6">
                     <!-- Tabs -->
@@ -404,7 +404,7 @@
                 aria-label="Skills"
             >
                 <div class="text-end">
-                    <h1>What I Can Do</h1>
+                    <h1 class="sr-only">What I Can Do</h1>
                 </div>
                 <div class="padCol flex flex-1 flex-col justify-center">
                     <!-- Hyprland-style tiling desktop; windows render from skills.json -->
@@ -422,7 +422,7 @@
                 aria-label="Experience"
             >
                 <div class="text-end">
-                    <h1>What I Did</h1>
+                    <h1 class="sr-only">What I Did</h1>
                 </div>
                 <div class="padCol flex flex-1 flex-col justify-center">
                     <div
@@ -439,7 +439,7 @@
                 aria-label="Contact"
             >
                 <div class="text-end">
-                    <h1>Get In Touch</h1>
+                    <h1 class="sr-only">Get In Touch</h1>
                 </div>
                 <div class="flex flex-1 flex-col lg:flex-row">
                     <div class="flex flex-1 items-center justify-center">
@@ -490,6 +490,17 @@
             </footer> -->
         </div>
 
+
+        <!-- Section instrument: heading flow + scroll ruler -->
+        <div class="section-chrome" aria-hidden="true">
+            <div class="section-flow" data-slot="flow"></div>
+            <div class="section-ruler" data-slot="ruler">
+                <div class="section-ruler__window" data-slot="ruler-window">
+                    <div class="section-ruler__track" data-slot="ruler-track"></div>
+                    <div class="section-ruler__needle" data-slot="ruler-needle"></div>
+                </div>
+            </div>
+        </div>
 
         <!-- Project details popup (native dialog) -->
         <dialog

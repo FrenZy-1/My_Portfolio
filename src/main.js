@@ -11,11 +11,12 @@ import { Terminal } from "./scripts/terminal/terminal.js";
 
 import heroSequence from "./data/terminal/hero.json";
 import aboutMe1Sequence from "./data/terminal/aboutMe1.json";
-import { lenis, snap, initSnap } from "./scripts/lenis.js";
+import { lenis } from "./scripts/lenis.js";
 
 import gsap from "gsap";
 import "@google/model-viewer";
 
+import { initSectionChrome } from "./scripts/sectionChrome.js";
 import { initProjects } from "./scripts/projects/projectsSection.js";
 import { initSkills } from "./scripts/skills/skillsSection.js";
 import { initExperience } from "./scripts/experience/experienceSection.js";
@@ -96,97 +97,12 @@ const abtTerm1 = new Terminal(document.getElementById("aboutTerminal1"), {
 });
 abtTerm1.open();
 
-// Section Title Anmiation
-const titleAnimationStart = 0.4;
-const stickThreshold = 0.89;
-const titleRelease = 0.5;
-
-const titleState = new WeakMap();
-
-const titleObs = new IntersectionObserver(
-    (entries) => {
-        entries.forEach((entry) => {
-            const section = entry.target;
-
-            let state = titleState.get(section);
-
-            if (!state) {
-                state = { stuck: false };
-                titleState.set(section, state);
-            }
-
-            const h1 = section.querySelector("div:first-child h1");
-
-            if (!h1.dataset.wrapped) {
-                const text = h1.textContent.trim();
-                h1.innerHTML = "";
-
-                [...text].forEach((char) => {
-                    const span = document.createElement("span");
-
-                    span.textContent = char === " " ? "\u00A0" : char;
-
-                    span.style.display = "inline-block";
-
-                    h1.appendChild(span);
-                });
-
-                h1.dataset.wrapped = "true";
-            }
-
-            const letters = h1.children;
-
-            if (state.stuck) {
-                if (entry.intersectionRatio < titleRelease) {
-                    state.stuck = false;
-                }
-
-                return;
-            }
-
-            let progress =
-                (entry.intersectionRatio - titleAnimationStart) /
-                (1 - titleAnimationStart);
-
-            progress = Math.max(0, Math.min(1, progress));
-
-            if (entry.intersectionRatio >= stickThreshold) {
-                progress = 1;
-            }
-
-            progress = progress ** 3;
-
-            const stagger = 1 / letters.length;
-
-            [...letters].forEach((letter, i) => {
-                const letterProgress = (progress - i * stagger) / stagger;
-
-                const clamped = Math.max(0, Math.min(1, letterProgress));
-
-                letter.style.transform = `translateX(${(1 - clamped) * 100}px)`;
-
-                letter.style.opacity = clamped;
-            });
-
-            if (entry.intersectionRatio >= stickThreshold) {
-                state.stuck = true;
-            }
-        });
-    },
-    {
-        threshold: Array.from({ length: 101 }, (_, i) => i / 100),
-    },
-);
-
-document
-    .querySelectorAll(".animatedTitle")
-    .forEach((section) => titleObs.observe(section));
-
 // Projects / Skills / Experience / Contact
 const projectsInstance = initProjects();
 const skillsInstance = initSkills();
 const experienceInstance = initExperience();
 const contactInstance = initContact();
+const sectionChrome = initSectionChrome();
 
 // The one application frame. GSAP's ticker is the only requestAnimationFrame
 // source; it updates its own root before this listener runs, so GSAP, Lenis,
@@ -195,9 +111,8 @@ gsap.ticker.add((time) => {
     lenis.raf(time * 1000); // ticker time is seconds, Lenis expects ms
     if (appGrid) App.tick(appGrid);
     projectsInstance.tick();
+    sectionChrome.tick(time);
 });
-
-initSnap();
 
 // Initialize Vercel Web Analytics
 inject();
