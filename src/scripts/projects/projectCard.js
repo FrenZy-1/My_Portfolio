@@ -14,8 +14,6 @@ const starIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0
 
 const forkIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.196M20.75 15.75a2.25 2.25 0 1 1-2.185-2.805m0 0a2.25 2.25 0 1 0 2.185-2.805m-2.185 2.805-8.381 4.56m0 0a2.25 2.25 0 1 1-2.828 2.186c0-.396.103-.77.283-1.094m0 0 2.545-1.378"/></svg>`;
 
-const externalIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>`;
-
 function pad(num) {
     return String(num).padStart(2, "0");
 }
@@ -35,7 +33,7 @@ function statChip(icon, value, label) {
     `;
 }
 
-function languageBars(languages) {
+export function languageBars(languages) {
     const top = languagePercentages(languages, 3);
     if (top.length === 0) return null;
 
@@ -74,18 +72,26 @@ function detectedTags(detected) {
 export function buildCard(project, index, total) {
     const card = document.createElement("article");
     card.className =
-        "proj-card absolute flex h-fit w-[min(37.5rem,90vw)] flex-col gap-y-5 rounded-md bg-default-bg p-5 outline outline-inherit will-change-transform";
+        "proj-card absolute h-fit w-[min(28rem,88vw)] will-change-transform max-lg:w-[min(26rem,70vw)]";
     card.dataset.projectIndex = String(index);
     card.dataset.name = project.Name ?? "";
 
     const hasRepo = Boolean(project.URL);
     const repoKey = hasRepo ? extractRepoKey(project.URL) : null;
 
-    card.innerHTML = `
+    // The wrapper owns the visual surface and the CSS tilt; GSAP owns only
+    // the outer card's position, so the two transforms never fight.
+    const tilt = document.createElement("div");
+    tilt.className =
+        "proj-card__tilt flex flex-col gap-y-5 rounded-md bg-default-bg p-5 outline outline-inherit";
+
+    tilt.innerHTML = `
+        <span class="proj-card__orb" aria-hidden="true"></span>
         <header class="flex items-start justify-between gap-x-4">
             <div class="min-w-0">
                 <h3 class="truncate-none leading-tight">${escapeHtml(project.Name)}</h3>
                 <label class="block truncate">${escapeHtml(repoPath(repoKey))}</label>
+                <span class="proj-card__source-chip mt-1 hidden w-fit" data-slot="source-chip"></span>
             </div>
             <div class="shrink-0 text-end">
                 <span class="proj-card__index font-code text-[15px]">${pad(index + 1)}<span class="opacity-50">/${pad(total)}</span></span>
@@ -102,20 +108,9 @@ export function buildCard(project, index, total) {
         </div>
 
         <div data-slot="languages"></div>
-
-        <footer class="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            ${
-                hasRepo
-                    ? `<a class="proj-card__link" href="${escapeHtml(project.URL)}" target="_blank" rel="noopener noreferrer">
-                        repository ${externalIcon}
-                        <span class="sr-only">(opens in a new tab)</span>
-                    </a>`
-                    : `<span class="proj-card__no-repo">no public repository link</span>`
-            }
-            <span class="proj-card__source-chip hidden" data-slot="source-chip"></span>
-        </footer>
     `;
 
+    card.appendChild(tilt);
     return card;
 }
 

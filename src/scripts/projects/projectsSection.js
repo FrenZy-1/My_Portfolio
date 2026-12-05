@@ -10,10 +10,15 @@
  */
 
 import { lenis, snap } from "../lenis.js";
-import { normalizeWheelDelta, prefersReducedMotion } from "../utils/prefs.js";
+import {
+    hasFinePointer,
+    normalizeWheelDelta,
+    prefersReducedMotion,
+} from "../utils/prefs.js";
 
 import { buildCard, updateCardFromGithub } from "./projectCard.js";
 import { ProjectDeck } from "./projectDeck.js";
+import { ProjectDialog } from "./projectDialog.js";
 import { ProjectTree } from "./projectTree.js";
 import { buildDesignGrid, DesignDetailsPanel } from "./designGrid.js";
 import { onRepoData, parseRepoUrl, requestRepo, warmCache } from "./githubService.js";
@@ -45,7 +50,7 @@ class DeckScrollController {
         this.accumulator = 0;
         this.direction = 0;
         this.lastStep = 0;
-        this.rafId = 0;
+        this.dirty = false;
 
         this.onWheel = this.onWheel.bind(this);
         this.onKeydown = this.onKeydown.bind(this);
@@ -71,11 +76,14 @@ class DeckScrollController {
     }
 
     onScroll() {
-        if (this.rafId) return;
-        this.rafId = requestAnimationFrame(() => {
-            this.rafId = 0;
-            this.evaluate();
-        });
+        this.dirty = true;
+    }
+
+    /** Called from the single frame callback in main.js. */
+    tick() {
+        if (!this.dirty) return;
+        this.dirty = false;
+        this.evaluate();
     }
 
     evaluate() {
@@ -189,12 +197,108 @@ class DeckScrollController {
     }
 
     destroy() {
-        if (this.rafId) cancelAnimationFrame(this.rafId);
         window.removeEventListener("scroll", this.onScroll);
         window.removeEventListener("wheel", this.onWheel);
         window.removeEventListener("keydown", this.onKeydown);
         if (this.active) lenis.start();
     }
+}
+
+/* ------------------------------------------------------------------------ */
+/* Pointer-follow tilt (CSS variables, committed once per frame)            */
+/* ------------------------------------------------------------------------ */
+
+const MAX_TILT = 9;
+
+function createCardTilt(host, cards) {
+    if (!host || !hasFinePointer() || prefersReducedMotion()) {
+        return { commit() {}, destroy() {} };
+    }
+
+    const round = (value) => Math.round(value * 10) / 10;
+    const write = (card, x, y, orbX, orbY) => {
+        card.style.setProperty("--tilt-x", `${x}deg`);
+        card.style.setProperty("--tilt-y", `${y}deg`);
+        card.style.setProperty("--orb-x", `${orbX}px`);
+        card.style.setProperty("--orb-y", `${orbY}px`);
+    };
+    const reset = (card) => {
+        card.classList.remove("is-tilting");
+        write(card, 0, 0, 0, 0);
+    };
+
+    let hovered = null;
+    let lastWritten = null;
+    let rect = null;
+    let pendingX = 0;
+    let pendingY = 0;
+    let pendingOrbX = 0;
+    let pendingOrbY = 0;
+    let writtenX = 0;
+    let writtenY = 0;
+    let writtenOrbX = 0;
+    let writtenOrbY = 0;
+
+    const onOver = (event) => {
+        const target = event.target;
+        const card = target instanceof Element ? target.closest(".proj-card") : null;
+        if (!card || !host.contains(card) || card === hovered) return;
+        hovered = card;
+        rect = card.getBoundingClientRect(); // one layout read per hover entry
+    };
+
+    const onMove = (event) => {
+        if (!hovered || !rect) return;
+        const localX = event.clientX - rect.left;
+        const localY = event.clientY - rect.top;
+        const nx = Math.max(-0.5, Math.min(0.5, localX / rect.width - 0.5));
+        const ny = Math.max(-0.5, Math.min(0.5, localY / rect.height - 0.5));
+        pendingY = round(nx * 2 * MAX_TILT);
+        pendingX = round(-ny * 2 * MAX_TILT);
+        pendingOrbX = round(localX);
+        pendingOrbY = round(localY);
+    };
+
+    // Leaving the card into a gap must end the tilt immediately — not only
+    // when the cursor leaves the whole deck host.
+    const onOut = (event) => {
+        if (hovered && !hovered.contains(event.relatedTarget)) hovered = null;
+    };
+
+    host.addEventListener("pointerover", onOver);
+    host.addEventListener("pointermove", onMove, { passive: true });
+    host.addEventListener("pointerout", onOut);
+
+    return {
+        commit() {
+            if (hovered?.getAttribute("aria-hidden") === "true") hovered = null;
+            if (lastWritten && lastWritten !== hovered) reset(lastWritten);
+            if (
+                hovered &&
+                (hovered !== lastWritten ||
+                    pendingX !== writtenX ||
+                    pendingY !== writtenY ||
+                    pendingOrbX !== writtenOrbX ||
+                    pendingOrbY !== writtenOrbY)
+            ) {
+                write(hovered, pendingX, pendingY, pendingOrbX, pendingOrbY);
+                writtenX = pendingX;
+                writtenY = pendingY;
+                writtenOrbX = pendingOrbX;
+                writtenOrbY = pendingOrbY;
+                hovered.classList.add("is-tilting");
+            }
+            lastWritten = hovered;
+        },
+        destroy() {
+            host.removeEventListener("pointerover", onOver);
+            host.removeEventListener("pointermove", onMove);
+            host.removeEventListener("pointerout", onOut);
+            cards.forEach(reset);
+            hovered = null;
+            lastWritten = null;
+        },
+    };
 }
 
 /* ------------------------------------------------------------------------ */
@@ -210,7 +314,7 @@ function extractGroups(data) {
 
 export function initProjects() {
     const section = document.getElementById("projects");
-    if (!section) return { destroy() {} };
+    if (!section) return { tick() {}, destroy() {} };
 
     const { software, design } = extractGroups(projectsJson);
 
@@ -220,9 +324,6 @@ export function initProjects() {
     const panelDesign = section.querySelector('[data-panel="design"]');
     const treeHost = section.querySelector("#projTreeDiv");
     const deckHost = section.querySelector("#projCards");
-    const deckCounter = section.querySelector('[data-slot="deck-counter"]');
-    const deckPrev = section.querySelector('[data-action="deck-prev"]');
-    const deckNext = section.querySelector('[data-action="deck-next"]');
     const skipChip = section.querySelector('[data-action="deck-skip"]');
     const statusLive = section.querySelector('[data-slot="deck-status"]');
     const designGridHost = section.querySelector('[data-slot="design-grid"]');
@@ -244,14 +345,7 @@ export function initProjects() {
             : "";
     };
 
-    const syncChrome = (index) => {
-        if (deckCounter) {
-            deckCounter.innerHTML = `<span class="font-code text-[15px]">${String(index + 1).padStart(2, "0")}</span><span class="opacity-50">/${String(software.length).padStart(2, "0")}</span>`;
-        }
-        if (deckPrev) deckPrev.disabled = index === 0;
-        if (deckNext) deckNext.disabled = index === software.length - 1;
-        announce(index);
-    };
+    const syncChrome = (index) => announce(index);
 
     const tree = new ProjectTree(treeHost, software, {
         onSelect: (index) => deck?.goTo(index),
@@ -264,23 +358,44 @@ export function initProjects() {
         },
     });
 
-    deckPrev?.addEventListener("click", () => deck.prev());
-    deckNext?.addEventListener("click", () => deck.next());
+    const tilt = createCardTilt(deckHost, cards);
+    const dialog = new ProjectDialog(document.getElementById("projectDialog"));
+    const repoResults = software.map(() => null);
 
-    // Async GitHub data: fill cards as the pipeline resolves.
+    // Async GitHub data: fill cards as the pipeline resolves. Keep the resolved
+    // result so the popup footer can reuse the same language statistics.
     software.forEach((project, i) => {
         const repoKey = parseRepoUrl(project.URL);
         if (!repoKey) {
-            updateCardFromGithub(cards[i], { status: "none", repo: null });
+            const result = { status: "none", repo: null };
+            repoResults[i] = result;
+            updateCardFromGithub(cards[i], result);
             return;
         }
 
-        const fill = (result) => updateCardFromGithub(cards[i], result);
+        const fill = (result) => {
+            repoResults[i] = result;
+            updateCardFromGithub(cards[i], result);
+        };
         onRepoData(repoKey, fill);
         requestRepo(repoKey).then(fill).catch(() => {
             /* failures resolve to fallback data internally */
         });
     });
+
+    /** Only the foreground card opens the details popup. */
+    const onDeckActivate = (event) => {
+        if (event.type === "keydown" && event.key !== "Enter" && event.key !== " ") return;
+        const card = event.target instanceof Element ? event.target.closest(".proj-card") : null;
+        if (!card) return;
+        const index = Number(card.dataset.projectIndex);
+        if (index !== deck.currentIndex) return;
+        event.preventDefault();
+        dialog.open(software[index], index, repoResults[index], card);
+    };
+
+    deckHost?.addEventListener("click", onDeckActivate);
+    deckHost?.addEventListener("keydown", onDeckActivate);
 
     warmCache(software).catch(() => {});
 
@@ -360,8 +475,16 @@ export function initProjects() {
     /* ---------------- cleanup ---------------- */
 
     return {
+        tick() {
+            tilt.commit();
+            controller.tick();
+        },
         destroy() {
             controller.destroy();
+            tilt.destroy();
+            deckHost?.removeEventListener("click", onDeckActivate);
+            deckHost?.removeEventListener("keydown", onDeckActivate);
+            dialog.destroy();
             deck.destroy();
             tree.destroy();
             designPanel.destroy();

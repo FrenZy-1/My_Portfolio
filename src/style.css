@@ -469,14 +469,81 @@ model-viewer {
     }
 }
 
-/* Stacked card deck */
+/* Horizontal card deck */
 .proj-cards {
     min-height: 32rem;
+    overflow: hidden;
 }
 
 .proj-card {
+    --tilt-x: 0deg;
+    --tilt-y: 0deg;
+    --orb-x: 50%;
+    --orb-y: 50%;
     left: 50%;
     top: 50%;
+    cursor: pointer;
+    transform-style: preserve-3d;
+}
+
+/* Off-stage cards are neither interactive nor composited. */
+.proj-card[aria-hidden="true"] {
+    cursor: default;
+    will-change: auto;
+}
+
+/* Background cards sit deeper and read as dimmer without becoming see-through. */
+.proj-card.is-background .proj-card__tilt {
+    filter: brightness(0.6) saturate(0.85);
+}
+
+/* The pointer-follow tilt. Values are committed once per frame in main.js;
+   the browser interpolates the transform on the compositor. */
+.proj-card__tilt {
+    position: relative;
+    overflow: hidden;
+    transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+    transform-style: preserve-3d;
+}
+
+.proj-card.is-tilting .proj-card__tilt {
+    transition: transform 140ms ease-out;
+}
+
+/* Cursor glow: transform-only movement, clipped to the card. */
+.proj-card__orb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: 10rem;
+    height: 10rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--hover-bg) 0%, transparent 68%);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(calc(var(--orb-x) - 50%), calc(var(--orb-y) - 50%), 0);
+}
+
+.proj-card.is-tilting .proj-card__orb {
+    opacity: 0.28;
+    transition: opacity 140ms ease-out;
+}
+
+.proj-card__tilt > :not(.proj-card__orb) {
+    position: relative;
+    z-index: 1;
+}
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .proj-card__tilt {
+        transform: none;
+        transition: none;
+    }
+
+    .proj-card__orb {
+        display: none;
+    }
 }
 
 .proj-card h3 {
@@ -543,16 +610,279 @@ model-viewer {
     @apply rounded-sm bg-default-label-bg px-2 py-0.5 font-code text-[12px] text-default-label-text;
 }
 
-.proj-deck-btn:disabled {
-    @apply pointer-events-none;
-}
-
 .proj-skip-chip.is-hidden {
     @apply pointer-events-none opacity-0;
 }
 
-.proj-deck-hint {
-    @apply text-[11.331px] text-default-label-text italic;
+/* Project details popup */
+.proj-dialog {
+    position: fixed;
+    inset: 2rem;
+    width: calc(100vw - 4rem);
+    max-width: none;
+    height: calc(100dvh - 4rem);
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+}
+
+.proj-dialog::backdrop {
+    background: rgb(0 0 0 / 0.6);
+}
+
+.proj-dialog__inner {
+    position: absolute;
+    inset: 0;
+}
+
+.proj-dialog__body {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.proj-dialog__panel {
+    height: 100%;
+    /* Override the global `section { min-height: 100vh }` rule. */
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Keep the last line clear of the footer when scrolled to the bottom. */
+    padding-bottom: 4rem;
+}
+
+.proj-dialog__head {
+    @apply grid items-center gap-x-4 border-b px-4 py-2;
+    grid-template-columns: 1fr auto 1fr;
+    border-color: var(--label-bg);
+}
+
+.proj-dialog__tabs {
+    @apply col-start-2 gap-2;
+}
+
+.proj-dialog__tab {
+    @apply cursor-pointer rounded-md px-4 py-1 font-code text-[15px] outline outline-inherit transition-colors duration-200 ease-in-out hover:bg-default-hover-bg;
+}
+
+.proj-dialog__tab.is-active {
+    @apply bg-default-hover-bg text-default-bg;
+}
+
+.proj-dialog__close {
+    @apply col-start-3 cursor-pointer justify-self-end text-default-text transition-colors duration-200 ease-in-out hover:text-default-hover-bg;
+}
+
+.proj-dialog__foot {
+    @apply flex items-center justify-between gap-4 border-t px-4 py-3;
+    border-color: var(--label-bg);
+}
+
+.proj-dialog__langs {
+    @apply min-w-0 flex-1;
+}
+
+.proj-dialog__repo {
+    @apply shrink-0;
+}
+
+.proj-dialog__loading {
+    @apply p-6;
+}
+
+.proj-dialog__empty {
+    @apply flex h-full flex-col items-center justify-center gap-2 p-6 text-center;
+}
+
+/* README */
+.proj-readme {
+    @apply mx-auto max-w-4xl font-body text-[17px] leading-relaxed;
+}
+
+.proj-readme h1,
+.proj-readme h2,
+.proj-readme h3,
+.proj-readme h4 {
+    @apply mb-3 mt-6 font-heading font-bold;
+}
+
+.proj-readme h1 {
+    @apply text-3xl;
+}
+
+.proj-readme h2 {
+    @apply text-2xl;
+}
+
+.proj-readme h3 {
+    @apply text-xl;
+}
+
+.proj-readme p,
+.proj-readme ul,
+.proj-readme ol,
+.proj-readme blockquote {
+    @apply my-3;
+}
+
+.proj-readme ul {
+    @apply list-disc ps-6;
+}
+
+.proj-readme ol {
+    @apply list-decimal ps-6;
+}
+
+.proj-readme li {
+    @apply my-1;
+}
+
+.proj-readme a {
+    @apply text-default-hover-bg underline;
+}
+
+.proj-readme img {
+    @apply my-4 max-w-full rounded-md;
+}
+
+.proj-readme blockquote {
+    @apply border-s-4 border-default-hover-bg ps-4 font-body text-[17px] normal-case no-underline;
+}
+
+.proj-readme hr {
+    @apply my-6 border-default-label-bg;
+}
+
+.proj-readme pre {
+    @apply my-4 overflow-auto rounded-md bg-default-label-bg p-4 font-code text-[14px];
+}
+
+.proj-readme :not(pre) > code {
+    @apply rounded-sm bg-default-label-bg px-1.5 py-0.5 font-code text-[14px];
+}
+
+.proj-readme table {
+    @apply my-4 w-full border-collapse font-code text-[14px];
+}
+
+.proj-readme th,
+.proj-readme td {
+    @apply border border-default-label-bg px-2 py-1 text-start;
+}
+
+/* Repository tree */
+.proj-tree-view {
+    grid-template-columns: 30% 70%;
+}
+
+.proj-tree-view__left {
+    @apply min-h-0 overflow-y-auto;
+    border-inline-end: 1px solid var(--label-bg);
+    padding-bottom: 4rem;
+}
+
+.proj-tree-view__meta {
+    @apply mb-3;
+}
+
+.proj-tree-view__list,
+.proj-tree-view__list ul {
+    @apply m-0 list-none p-0 font-code text-[14px];
+}
+
+.proj-tree-view__list ul {
+    @apply ps-4;
+}
+
+.proj-tree-view__item {
+    @apply my-0.5;
+}
+
+.proj-tree-view__folder,
+.proj-tree-view__file {
+    @apply w-full cursor-pointer rounded-sm px-1.5 py-0.5 text-start font-code text-[14px] text-default-label-text transition-colors duration-150 hover:bg-default-label-bg hover:text-default-text;
+}
+
+.proj-tree-view__folder {
+    @apply text-default-text;
+}
+
+.proj-tree-view__right {
+    @apply flex min-h-0 min-w-0 flex-col;
+    border-inline-start: 1px solid var(--label-bg);
+}
+
+.proj-code__head {
+    @apply flex items-center justify-between gap-3 border-b px-3 py-2;
+    border-color: var(--label-bg);
+}
+
+.proj-code__link {
+    @apply flex w-fit items-center gap-1.5 rounded-md bg-default-bg px-2 py-1 font-code text-[13px] outline outline-inherit transition-colors duration-200 ease-in-out hover:bg-default-hover-bg;
+}
+
+.proj-code__scroll {
+    @apply flex items-start gap-3 p-3 font-code text-[14px] leading-6;
+}
+
+.proj-code__gutter {
+    @apply m-0 shrink-0 select-none whitespace-pre text-end text-default-label-text;
+}
+
+.proj-code__pre {
+    @apply m-0 min-w-0 flex-1 whitespace-pre;
+}
+
+/* Highlight.js accents, kept small and theme-driven */
+.proj-readme .hljs-comment,
+.proj-code__pre .hljs-comment {
+    @apply italic opacity-60;
+}
+
+.proj-readme .hljs-keyword,
+.proj-code__pre .hljs-keyword,
+.proj-readme .hljs-built_in,
+.proj-code__pre .hljs-built_in {
+    color: var(--color-warning-300);
+}
+
+.proj-readme .hljs-string,
+.proj-code__pre .hljs-string,
+.proj-readme .hljs-attr,
+.proj-code__pre .hljs-attr {
+    color: var(--color-success-300);
+}
+
+.proj-readme .hljs-number,
+.proj-code__pre .hljs-number,
+.proj-readme .hljs-literal,
+.proj-code__pre .hljs-literal {
+    color: var(--color-information-300);
+}
+
+.proj-readme .hljs-title,
+.proj-code__pre .hljs-title,
+.proj-readme .hljs-function,
+.proj-code__pre .hljs-function {
+    color: var(--color-accent-200);
+}
+
+@media (max-width: 767px) {
+    .proj-dialog {
+        inset: 1rem;
+        width: calc(100vw - 2rem);
+        height: calc(100dvh - 2rem);
+    }
+
+    .proj-tree-view {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(0, 35%) minmax(0, 65%);
+    }
+
+    .proj-dialog__foot {
+        @apply flex-wrap gap-y-2;
+    }
 }
 
 /* Graphic design grid */

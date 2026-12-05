@@ -359,32 +359,11 @@
                         </div>
 
                         <!-- Deck chrome -->
-                        <div class="proj-deck-ui mt-4 flex items-center justify-center gap-x-6">
-                            <button
-                                type="button"
-                                data-action="deck-prev"
-                                class="proj-deck-btn rounded-md bg-default-bg px-3 py-1.5 outline outline-inherit transition-colors duration-200 ease-in-out hover:bg-default-hover-bg disabled:cursor-not-allowed disabled:opacity-40"
-                                aria-label="Previous project"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
-                            </button>
-                            <span
-                                data-slot="deck-counter"
-                                class="min-w-16 text-center"
-                                aria-hidden="true"
-                            ></span>
-                            <button
-                                type="button"
-                                data-action="deck-next"
-                                class="proj-deck-btn rounded-md bg-default-bg px-3 py-1.5 outline outline-inherit transition-colors duration-200 ease-in-out hover:bg-default-hover-bg disabled:cursor-not-allowed disabled:opacity-40"
-                                aria-label="Next project"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
-                            </button>
+                        <div class="proj-deck-ui mt-4 flex items-center justify-center">
                             <button
                                 type="button"
                                 data-action="deck-skip"
-                                class="proj-skip-chip is-hidden absolute bottom-4 end-8 rounded-md bg-default-hover-bg px-3 py-1.5 font-code text-[14px] text-default-bg outline outline-inherit transition-opacity duration-200"
+                                class="proj-skip-chip is-hidden rounded-md bg-default-hover-bg px-3 py-1.5 font-code text-[14px] text-default-bg outline outline-inherit transition-opacity duration-200"
                             >
                                 skip deck — continue
                                 <span aria-hidden="true">&darr;</span>
@@ -396,10 +375,6 @@
                                 aria-live="polite"
                             ></span>
                         </div>
-                        <p class="proj-deck-hint mt-1 text-center">
-                            scroll / swipe / arrows move through the deck
-                            &mdash; scroll past the last card to continue down
-                        </p>
                     </div>
 
                     <!-- Graphic design tab panel -->
@@ -515,6 +490,89 @@
             </footer> -->
         </div>
 
+
+        <!-- Project details popup (native dialog) -->
+        <dialog
+            id="projectDialog"
+            class="proj-dialog rounded-md bg-default-bg text-default-text outline outline-inherit backdrop:bg-black/60"
+            aria-labelledby="projDialogTitle"
+        >
+            <div class="proj-dialog__inner flex flex-col">
+                <header class="proj-dialog__head">
+                    <h2 id="projDialogTitle" class="sr-only">Project details</h2>
+                    <div
+                        class="proj-dialog__tabs flex gap-2"
+                        role="tablist"
+                        aria-label="Project views"
+                    >
+                        <button
+                            type="button"
+                            role="tab"
+                            data-dialog-tab="details"
+                            aria-selected="true"
+                            aria-controls="projPanelDetails"
+                            class="proj-dialog__tab is-active"
+                        >
+                            Details
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            data-dialog-tab="tree"
+                            aria-selected="false"
+                            aria-controls="projPanelTree"
+                            tabindex="-1"
+                            class="proj-dialog__tab"
+                        >
+                            Tree
+                        </button>
+                    </div>
+                    <button
+                        type="button"
+                        data-action="close-project"
+                        class="proj-dialog__close"
+                        aria-label="Close project details"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 cursor-pointer"><title>Close Terminal</title><path stroke-linecap="round" stroke-linejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+                    </button>
+                </header>
+
+                <div class="proj-dialog__body min-h-0 flex-1">
+                    <section
+                        id="projPanelDetails"
+                        role="tabpanel"
+                        data-dialog-panel="details"
+                        class="proj-dialog__panel h-full overflow-y-auto p-6"
+                        data-lenis-prevent
+                        aria-label="Project details"
+                    ></section>
+                    <section
+                        id="projPanelTree"
+                        role="tabpanel"
+                        data-dialog-panel="tree"
+                        class="proj-dialog__panel proj-tree-view grid h-full"
+                        data-lenis-prevent
+                        aria-label="Repository tree"
+                        hidden
+                    >
+                        <div
+                            class="proj-tree-view__left min-h-0 overflow-y-auto p-4"
+                            data-slot="project-tree"
+                            data-lenis-prevent
+                        ></div>
+                        <div
+                            class="proj-tree-view__right flex min-h-0 flex-col"
+                            data-slot="project-code"
+                        ></div>
+                    </section>
+                </div>
+
+                <footer class="proj-dialog__foot flex items-center justify-between gap-4">
+                    <div data-slot="project-langs" class="proj-dialog__langs"></div>
+                    <div data-slot="project-repo" class="proj-dialog__repo"></div>
+                </footer>
+            </div>
+        </dialog>
 
         <!-- Contact popup (terminal-styled native dialog) -->
         <dialog

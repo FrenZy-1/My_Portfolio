@@ -21,6 +21,9 @@ import { initSkills } from "./scripts/skills/skillsSection.js";
 import { initExperience } from "./scripts/experience/experienceSection.js";
 import { initContact } from "./scripts/contact/contactSection.js";
 
+// The background owns no loop of its own; main.js ticks it below.
+const appGrid = App.init();
+
 // Hero Section Terminal Sequence
 const heroTerm = new Terminal(document.getElementById("heroTerminal"), {
     tabs: [
@@ -184,6 +187,15 @@ const projectsInstance = initProjects();
 const skillsInstance = initSkills();
 const experienceInstance = initExperience();
 const contactInstance = initContact();
+
+// The one application frame. GSAP's ticker is the only requestAnimationFrame
+// source; it updates its own root before this listener runs, so GSAP, Lenis,
+// the canvas background and the project tilt all advance in the same frame.
+gsap.ticker.add((time) => {
+    lenis.raf(time * 1000); // ticker time is seconds, Lenis expects ms
+    if (appGrid) App.tick(appGrid);
+    projectsInstance.tick();
+});
 
 initSnap();
 

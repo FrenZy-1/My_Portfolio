@@ -9,10 +9,12 @@ import { Pointer } from "./core/pointer.js";
 class App {
 	static randomWavesActive = false;
 
-	// Main event loop
-	static run() {
-		const grid = this.init();
-		this.loop(grid);
+	// One frame of the background. Called by the single ticker callback in main.js.
+	static tick(grid) {
+		App.randomWaves(grid);
+		Canvas.update();
+		WaveEngine.update();
+		grid.render();
 	}
 
 	// Aux functions
@@ -65,15 +67,6 @@ class App {
 		};
 
 		return grid;
-	}
-
-	static loop(grid) {
-		App.randomWaves(grid);
-		Canvas.update();
-		WaveEngine.update();
-		grid.render();
-
-		requestAnimationFrame(() => App.loop(grid));
 	}
 
 	static injectWave(mouseX, mouseY, grid, force) {
@@ -159,7 +152,5 @@ class App {
 		}
 	}
 }
-
-App.run();
 
 export { App };

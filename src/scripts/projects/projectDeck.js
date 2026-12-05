@@ -1,56 +1,32 @@
 /**
- * Stacked card deck for the Projects section.
+ * Horizontal card deck for the Projects section.
  *
- * All cards are absolutely stacked in the same spot (echoing the tilted
- * 3D card aesthetic from the original design). Scrolling down sends the top
- * card flying toward the top-left; scrolling up brings it back into the deck.
- * Tree navigation tweens the whole deck to the chosen project quickly.
+ * Cards occupy three visible slots: left, center (foreground) and right.
+ * Scrolling down slides the center card to the left and the right card into
+ * center; scrolling up reverses it. Off-stage cards are simply translated
+ * away — nothing is faded, so the cards stay fully opaque.
  *
- * The deck owns only its own GSAP tweens; it exposes destroy() so the section
- * can clean up on hot reload / teardown.
+ * All cards share a single GSAP tween per position change. The deck owns that
+ * tween and its touch listeners so the section can clean up on teardown.
  */
 
 import gsap from "gsap";
 import { prefersReducedMotion } from "../utils/prefs.js";
 
 const BASE = {
-    xPercent: -50,
     yPercent: -50,
-    transformPerspective: 1400,
+    transformPerspective: 1000,
     transformOrigin: "50% 50%",
 };
 
-// Offsets for cards still in the deck, k = cardIndex - currentIndex.
+/** Slot for a card at `k = cardIndex - currentIndex`. */
 function slotFor(k) {
-    if (k < 0) {
-        // Flown away: off toward the top-left.
-        return {
-            ...BASE,
-            xPercent: -150,
-            yPercent: -170,
-            rotationX: 22,
-            rotationY: 48,
-            scale: 0.7,
-            opacity: 0,
-        };
-    }
+    if (k < -1) return { xPercent: -220, scale: 0.68, rotationY: 12, z: -280, zIndex: 0 };
+    if (k > 1) return { xPercent: 120, scale: 0.68, rotationY: -12, z: -280, zIndex: 0 };
 
-    const step = {
-        x: -28 * k,
-        y: 30 * k,
-        z: -70 * k,
-        rotationX: 6,
-        rotationY: 10,
-        scale: 1 - 0.035 * k,
-        opacity: 1 - 0.15 * k,
-    };
-
-    if (k > 3) {
-        // Only four cards stay visible; the rest hide behind the last.
-        return { ...BASE, ...step, x: -28 * 4, y: 30 * 4, z: -70 * 4, opacity: 0 };
-    }
-
-    return { ...BASE, ...step };
+    if (k === -1) return { xPercent: -135, scale: 0.8, rotationY: 12, z: -140, zIndex: 10 };
+    if (k === 1) return { xPercent: 35, scale: 0.8, rotationY: -12, z: -140, zIndex: 10 };
+    return { xPercent: -50, scale: 1.08, rotationY: 0, z: 0, zIndex: 20 };
 }
 
 export class ProjectDeck {
@@ -64,9 +40,10 @@ export class ProjectDeck {
         this.cards = cards;
         this.currentIndex = 0;
         this.onSettle = onSettle;
-        this.tweens = [];
+        this.tween = null;
         this.destroyed = false;
 
+        gsap.set(cards, BASE);
         this.applyPositions(false);
 
         this.onTouchStart = this.onTouchStart.bind(this);
@@ -75,72 +52,45 @@ export class ProjectDeck {
         container.addEventListener("touchend", this.onTouchEnd, { passive: true });
     }
 
-    /* ------------------------------------------------------------------ */
+    /** Position every card for the current index with one tween. */
+    applyPositions(animated = true) {
+        const index = this.currentIndex;
 
-    killTweens() {
-        this.tweens.forEach((tween) => tween.kill());
-        this.tweens = [];
-    }
-
-    duration(base) {
-        return prefersReducedMotion() ? 0 : base;
-    }
-
-    animate(card, target, speed) {
-        if (prefersReducedMotion() || speed === 0) {
-            gsap.set(card, target);
-            return;
-        }
-        this.tweens.push(gsap.to(card, { ...target, duration: speed, ease: "power2.out", overwrite: "auto" }));
-    }
-
-    /** Position every card for the current index. */
-    applyPositions(animated = true, speed = 0.55) {
         this.cards.forEach((card, i) => {
-            const target = slotFor(i - this.currentIndex);
-            if (animated) {
-                this.animate(card, target, speed);
-            } else {
-                gsap.set(card, target);
-            }
+            const k = i - index;
+            const slot = slotFor(k);
+            const visible = k >= -1 && k <= 1;
 
-            const inDeck = i >= this.currentIndex;
-            card.style.pointerEvents = inDeck ? "auto" : "none";
-            card.setAttribute("aria-hidden", inDeck ? "false" : "true");
+            card.style.zIndex = String(slot.zIndex);
+            card.style.pointerEvents = visible ? "auto" : "none";
+            card.setAttribute("aria-hidden", String(!visible));
+            card.classList.toggle("is-background", k !== 0);
+            card.tabIndex = k === 0 ? 0 : -1;
+            card.setAttribute(
+                "aria-label",
+                `Open details for ${card.dataset.name || "project"}`,
+            );
         });
 
-        this.currentIndex = Math.max(0, Math.min(this.currentIndex, this.cards.length - 1));
-        this.onSettle?.(this.currentIndex);
-    }
+        this.tween?.kill();
+        this.tween = gsap.to(this.cards, {
+            xPercent: (i) => slotFor(i - index).xPercent,
+            scale: (i) => slotFor(i - index).scale,
+            rotationY: (i) => slotFor(i - index).rotationY,
+            z: (i) => slotFor(i - index).z,
+            duration: animated && !prefersReducedMotion() ? 0.45 : 0,
+            ease: "power2.out",
+            overwrite: true,
+        });
 
-    /* ------------------------------------------------------------------ */
+        this.onSettle?.(index);
+    }
 
     /** @returns {boolean} whether the deck moved forward */
     next() {
         if (this.currentIndex >= this.cards.length - 1) return false;
-        const leaving = this.cards[this.currentIndex];
         this.currentIndex += 1;
-
-        this.animate(leaving, slotFor(-1), 0.6);
-        const incoming = slotFor(0);
-        if (prefersReducedMotion()) {
-            gsap.set(this.cards[this.currentIndex], incoming);
-        } else {
-            this.tweens.push(
-                gsap.fromTo(
-                    this.cards[this.currentIndex],
-                    { ...BASE, x: -28 * 1, y: 30 * 1, z: -70 * 1, rotationX: 6, rotationY: 10, scale: 0.965, opacity: 0.85 },
-                    { ...incoming, duration: 0.6, ease: "power3.out", overwrite: "auto" },
-                ),
-            );
-        }
-
-        // Rest of the stack shifts forward one step.
-        for (let i = this.currentIndex + 1; i < this.cards.length; ++i) {
-            this.animate(this.cards[i], slotFor(i - this.currentIndex), 0.55);
-        }
-
-        this.onSettle?.(this.currentIndex);
+        this.applyPositions(true);
         return true;
     }
 
@@ -148,32 +98,19 @@ export class ProjectDeck {
     prev() {
         if (this.currentIndex <= 0) return false;
         this.currentIndex -= 1;
-
-        const returning = this.cards[this.currentIndex];
-        this.animate(returning, slotFor(0), 0.6);
-
-        // Cards that had flown past the new index come back into the stack.
-        for (let i = this.currentIndex + 1; i < this.cards.length; ++i) {
-            const target = slotFor(i - this.currentIndex);
-            this.animate(this.cards[i], target, 0.55);
-        }
-
-        this.onSettle?.(this.currentIndex);
+        this.applyPositions(true);
         return true;
     }
 
-    /** Jump to a specific index (tree navigation — faster than stepping). */
+    /** Jump to a specific index (tree navigation). */
     goTo(index) {
         const target = Math.max(0, Math.min(index, this.cards.length - 1));
         if (target === this.currentIndex) return false;
-
-        const movingBackward = target < this.currentIndex;
         this.currentIndex = target;
-        this.applyPositions(true, 0.38);
+        this.applyPositions(true);
         return true;
     }
 
-    /** @returns {boolean} true if the deck has more projects after the current one */
     hasNext() {
         return this.currentIndex < this.cards.length - 1;
     }
@@ -202,18 +139,13 @@ export class ProjectDeck {
 
         if (Math.abs(dy) < 48 || Math.abs(dy) < Math.abs(dx)) return;
 
-        if (dy < 0) {
-            this.next();
-        } else {
-            this.prev();
-        }
+        if (dy < 0) this.next();
+        else this.prev();
     }
-
-    /* ------------------------------------------------------------------ */
 
     destroy() {
         this.destroyed = true;
-        this.killTweens();
+        this.tween?.kill();
         this.container.removeEventListener("touchstart", this.onTouchStart);
         this.container.removeEventListener("touchend", this.onTouchEnd);
     }
