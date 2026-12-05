@@ -107,6 +107,12 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
     /* DOM + metrics                                                       */
     /* ------------------------------------------------------------------ */
 
+    /** The rendered letter font size — CSS overrides it on small screens. */
+    function readFontPx(letter) {
+        const px = parseFloat(getComputedStyle(letter).fontSize);
+        return Number.isFinite(px) && px > 0 ? px : HEADING_PX;
+    }
+
     function buildWord(section) {
         const el = document.createElement("div");
         el.className = "section-flow__word";
@@ -132,6 +138,7 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
             // every letter every frame.
             lastTransforms: [],
             lastColors: [],
+            fontPx: readFontPx(letters[0]),
             visible: null,
         };
     }
@@ -142,6 +149,7 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
             word.metrics = measured.get(word.label) ?? null;
             word.lastTransforms = word.letters.map(() => null);
             word.lastColors = word.letters.map(() => null);
+            word.fontPx = readFontPx(word.letters[0]);
         }
     }
 
@@ -161,6 +169,8 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
             words[i].id = section.id;
             words[i].anchor = section.anchor;
             words[i].bottom = section.bottom;
+            // A breakpoint change (or a font swap) can resize the letters.
+            words[i].fontPx = readFontPx(words[i].letters[0]);
         });
     }
 
@@ -233,11 +243,16 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
         const reduced = prefersReducedMotion();
 
         const flipLine = (THRESHOLD_PCT / 100) * vh;
-        const yTop = TOP_PAD;
-        const yQueue = vh - QUEUE_PAD;
-        const hp = HEADING_PX;
+        // Letters are placed by their centre (the transform carries
+        // translate(-50%, -50%)), so each box edge sits half a line box from
+        // the line it is anchored to. `hp` is the RENDERED size, not the
+        // nominal one: CSS shrinks the letters on small screens, and the
+        // advances and box heights have to follow it.
+        const hp = words.find((w) => w.metrics)?.fontPx ?? HEADING_PX;
         const rs = RIDING_PX / hp;
         const qs = QUEUE_PX / hp;
+        const yTop = TOP_PAD + hp / 2;
+        const yQueue = vh - QUEUE_PAD - (hp * qs) / 2;
         const railX = vw - RAIL_W / 2;
         const inward = -1; // the rail lives on the right: the arc bows left
 

@@ -12,10 +12,20 @@ export const RAIL_W = 56;
 /** Gap between the tick rail and the heading text, in px. */
 export const TEXT_PAD = 16;
 
-/** Gap between the viewport top and the stacked heading, in px. */
-export const TOP_PAD = 26;
-/** Gap between the viewport bottom and the queued heading, in px. */
-export const QUEUE_PAD = 34;
+/**
+ * Gap from the viewport top to the TOP of the stacked heading's box, in px.
+ * The fixed nav sits inside the page's padding at this height, so the
+ * heading's top line lands level with the nav's top.
+ */
+export const TOP_PAD = 32;
+
+/**
+ * Gap from the viewport bottom to the BOTTOM of the queued heading's box,
+ * in px. The go-to-top button is mb-8 (32px) up from the bottom and 40px
+ * tall, so 72px clears it; a further pb-4 (16px) gap keeps the heading from
+ * touching it.
+ */
+export const QUEUE_PAD = 88;
 
 /** Font sizes, in px. */
 export const HEADING_PX = 32;
