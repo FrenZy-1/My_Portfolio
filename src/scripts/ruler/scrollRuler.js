@@ -16,8 +16,9 @@
 
 import { EDGE_PAD, JUMP_DUR, clamp01, easeOutExpo, railMap } from "./layout.js";
 
-/** Spacing of the minor ticks, in percent of the document. */
-const MINOR_PCT = 2;
+/** Spacing of the minor ticks, in percent of the document. Must divide 25 so
+ * the major labels land on 0/25/50/75/100 rather than skipping quarters. */
+const MINOR_PCT = 2.5;
 /** Spacing of the labelled major ticks, in percent of the document. */
 const MAJOR_PCT = 25;
 

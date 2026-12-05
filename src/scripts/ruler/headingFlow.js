@@ -7,8 +7,8 @@
  * Every section heading is a word whose letters live in three homes, all in
  * the right-hand gutter:
  *
- *   queued  — compact and horizontal at the bottom of the viewport: the
- *             section that is coming up, rising in from below the fold,
+ *   queued  — compact and horizontal on a fixed line just above the
+ *             bottom of the viewport: the section that is coming up,
  *   riding  — vertical on the tick rail, 1:1 with its section's document
  *             position,
  *   stacked — horizontal at the top, full size: the section you are in.
@@ -126,8 +126,12 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
             bottom: section.bottom,
             letters,
             metrics: null,
-            lastTransform: null,
-            lastColor: null,
+            // Per-letter caches: one entry per letter so a settled letter is
+            // never rewritten frame after frame. A single shared pair would
+            // compare each letter against its neighbour's value and write
+            // every letter every frame.
+            lastTransforms: [],
+            lastColors: [],
             visible: null,
         };
     }
@@ -136,8 +140,8 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
         const measured = measureLabels(words.map((w) => w.label));
         for (const word of words) {
             word.metrics = measured.get(word.label) ?? null;
-            word.lastTransform = null;
-            word.lastColor = null;
+            word.lastTransforms = word.letters.map(() => null);
+            word.lastColors = word.letters.map(() => null);
         }
     }
 
@@ -275,9 +279,21 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
             else if (queueIdx === -1) queueIdx = i;
         }
 
-        /* ---- the queued word rises with the one before it --------------- */
+        /* ---- the queued word's entrance --------------------------------- */
 
-        let lead = 0;
+        // The queue home is a fixed line inside the viewport, just like the
+        // reference: the word rests there (where it is going) until its own
+        // section comes close enough to peel it off onto the rail. It is the
+        // RIDING word that enters from the bottom of the viewport, never the
+        // queued one — parking the queue below the fold would chop the word
+        // in half mid-peel and leave the gutter empty for whole sections.
+        //
+        // The entrance is a pure fade, gated on the word before it: the
+        // incoming label only shows up once its predecessor is on its way
+        // into the top slot, which is when the three-word window (incoming +
+        // riding + current) is in play. The first word has no predecessor to
+        // wait for, so it is present from the very first frame.
+        let lead = 1;
         if (queueIdx > 0) {
             const p = phases[queueIdx - 1];
             lead =
@@ -285,9 +301,7 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
                     ? p.flipP
                     : clamp01((vh - p.v) / Math.max(1, vh - flipLine));
         }
-        const queueRise = easeInOutCubic(clamp01(lead / 0.8));
-        const queueY = vh + 40 - (vh + 40 - yQueue) * queueRise;
-        const queueFade = clamp01(queueRise / 0.3);
+        const queueFade = clamp01(lead / 0.6);
 
         /* ---- pose helpers ---------------------------------------------- */
 
@@ -371,12 +385,12 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
                     // Queued → riding: the word peels off the bottom.
                     progress = p.detachP;
                     reverseStagger = true;
-                    from = (k) => horizPose(m, k, queueY, qs, QUEUE_ALPHA);
+                    from = (k) => horizPose(m, k, yQueue, qs, QUEUE_ALPHA);
                     to = (k) => ridePose(m, k, yQueue - p.rideLen);
-                    wordAlpha = 1;
+                    wordAlpha = queueFade;
                 } else {
                     from = to = (k) =>
-                        horizPose(m, k, queueY, qs, QUEUE_ALPHA);
+                        horizPose(m, k, yQueue, qs, QUEUE_ALPHA);
                     wordAlpha = queueFade;
                 }
             } else {
@@ -404,6 +418,18 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
                 const el = word.letters[k];
                 if (!el) continue;
 
+                // A fully faded word is not drawn at all: painting alpha-0
+                // letters would fill their boxes with the paper colour and
+                // read as solid blocks over the page.
+                if (wordAlpha < 0.01) {
+                    if (word.visible !== false) {
+                        word.visible = false;
+                        for (const letter of word.letters)
+                            letter.style.opacity = "0";
+                    }
+                    break;
+                }
+
                 const si = reverseStagger ? n - 1 - k : k;
                 const pi = clamp01(progress * span - si * sf);
                 const e = easeInOutCubic(pi);
@@ -427,8 +453,8 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
                 )}px, 0) translate(-50%, -50%) rotate(${rot.toFixed(
                     2,
                 )}deg) scale(${scale.toFixed(4)})`;
-                if (transform !== word.lastTransform) {
-                    word.lastTransform = transform;
+                if (transform !== word.lastTransforms[k]) {
+                    word.lastTransforms[k] = transform;
                     el.style.transform = transform;
                 }
 
@@ -440,8 +466,8 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
                         : `color-mix(in srgb, var(--text) ${(
                               alpha * 100
                           ).toFixed(1)}%, var(--bg))`;
-                if (color !== word.lastColor) {
-                    word.lastColor = color;
+                if (color !== word.lastColors[k]) {
+                    word.lastColors[k] = color;
                     el.style.color = color;
                 }
             }
