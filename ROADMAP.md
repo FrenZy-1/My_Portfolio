@@ -25,7 +25,7 @@ This file is the execution tracker for the bug fixes and features requested in t
 
 ## Step 0 — Test foundation
 
-**Status:** ✅ Complete  
+**Status:** ✅ Complete
 **Commit:** `test: add unit and browser verification harness`
 
 - [x] Add Vitest, jsdom, and Playwright development dependencies.
@@ -38,13 +38,14 @@ This file is the execution tracker for the bug fixes and features requested in t
 
 ## Step 1 — Restore staggered terminal output
 
+**Status:** ✅ Complete
 **Commit:** `fix: start terminal sequences from bundled data`
 
-- [ ] Let `Terminal.open()` start a sequence supplied through either bundled `data` or `jsonPath`.
-- [ ] Preserve output order and cancellation/close behaviour.
-- [ ] Unit-test bundled-data startup, output order, and cancellation.
-- [ ] System-test hero and About Me terminal output using Playwright's clock.
-- [ ] Pass the full verification gate and commit.
+- [x] Let `Terminal.open()` start a sequence supplied through either bundled `data` or `jsonPath`.
+- [x] Preserve output order and cancellation/close behaviour.
+- [x] Unit-test bundled-data startup, output order, and cancellation.
+- [x] System-test hero and About Me terminal output using Playwright's clock.
+- [x] Pass the full verification gate and commit.
 
 ## Step 2 — Hide About Me's queued heading on the hero
 
