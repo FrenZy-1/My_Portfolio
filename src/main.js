@@ -110,8 +110,11 @@ const sectionChrome = initSectionChrome();
 gsap.ticker.add((time) => {
     lenis.raf(time * 1000); // ticker time is seconds, Lenis expects ms
     if (appGrid) App.tick(appGrid);
-    projectsInstance.tick();
+    // The heading publishes its snap state before the deck decides whether
+    // it may engage; evaluating against last frame's state can stop Lenis
+    // in the middle of a peel.
     sectionChrome.tick(time);
+    projectsInstance.tick();
 });
 
 // Initialize Vercel Web Analytics

@@ -10,7 +10,11 @@
  */
 
 import { lenis } from "../lenis.js";
-import { setSnapSuppressed } from "../sectionChrome.js";
+import {
+    getHeadingSnapState,
+    onHeadingSnapStateChange,
+    setSnapSuppressed,
+} from "../sectionChrome.js";
 import {
     hasFinePointer,
     normalizeWheelDelta,
@@ -33,8 +37,19 @@ import projectsJson from "../../data/projects/projects.json";
 const STEP_THRESHOLD = 90;
 const STEP_COOLDOWN = 425;
 
-class DeckScrollController {
-    constructor({ section, deck, onNext, onPrev, onEngage, onRelease, nextTarget, prevTarget }) {
+export class DeckScrollController {
+    constructor({
+        section,
+        deck,
+        onNext,
+        onPrev,
+        onEngage,
+        onRelease,
+        nextTarget,
+        prevTarget,
+        getSnapState = () => "idle",
+        onSnapStateChange,
+    }) {
         this.section = section;
         this.deck = deck;
         this.onNext = onNext;
@@ -43,24 +58,31 @@ class DeckScrollController {
         this.onRelease = onRelease;
         this.nextTarget = nextTarget;
         this.prevTarget = prevTarget;
+        this.getSnapState = getSnapState;
 
         this.active = false;
+        this.waitingForSnap = false;
         this.locked = false;
         this.accumulator = 0;
         this.direction = 0;
         this.lastStep = 0;
-        this.dirty = false;
+        // Evaluate on the first frame, after headingFlow has published the
+        // current scroll position's state (including restored deep links).
+        this.dirty = true;
         this.releaseTimer = 0;
 
         this.onWheel = this.onWheel.bind(this);
         this.onKeydown = this.onKeydown.bind(this);
         this.evaluate = this.evaluate.bind(this);
         this.onScroll = this.onScroll.bind(this);
+        this.markDirty = () => {
+            this.dirty = true;
+        };
+        this.unsubscribeSnapState = onSnapStateChange?.(this.markDirty);
 
         window.addEventListener("scroll", this.onScroll, { passive: true });
         window.addEventListener("wheel", this.onWheel, { passive: false });
         window.addEventListener("keydown", this.onKeydown);
-        this.evaluate();
     }
 
     /**
@@ -91,14 +113,31 @@ class DeckScrollController {
 
         if (!covering) {
             this.locked = false;
+            this.waitingForSnap = false;
             if (this.active) this.disengage();
-        } else if (!this.active && !this.locked) {
-            this.engage();
+            return;
         }
+
+        if (this.active || this.locked) return;
+
+        // Never freeze Lenis while a peel is unresolved or its resolving
+        // travel is running. The heading publishes state changes, which marks
+        // the controller dirty so engagement is retried on the same frame.
+        if (this.getSnapState() !== "idle") {
+            this.waitingForSnap = true;
+            return;
+        }
+
+        this.engage();
     }
 
     engage() {
         if (this.active) return;
+        if (this.getSnapState() !== "idle") {
+            this.waitingForSnap = true;
+            return;
+        }
+        this.waitingForSnap = false;
         this.active = true;
         // The heading flow's idle snap must stay off for the whole hijack:
         // it would otherwise resolve a half-done peel while the deck owns
@@ -109,6 +148,7 @@ class DeckScrollController {
     }
 
     disengage() {
+        this.waitingForSnap = false;
         if (!this.active) return;
         this.active = false;
         lenis.start();
@@ -120,6 +160,7 @@ class DeckScrollController {
     release(direction) {
         if (!this.active) return;
         this.active = false;
+        this.waitingForSnap = false;
         this.locked = true; // re-engage only after the section is re-entered
         lenis.start();
         this.onRelease?.(direction);
@@ -210,6 +251,8 @@ class DeckScrollController {
         window.removeEventListener("scroll", this.onScroll);
         window.removeEventListener("wheel", this.onWheel);
         window.removeEventListener("keydown", this.onKeydown);
+        this.unsubscribeSnapState?.();
+        this.waitingForSnap = false;
         window.clearTimeout(this.releaseTimer);
         setSnapSuppressed(false);
         if (this.active) lenis.start();
@@ -428,6 +471,8 @@ export function initProjects() {
         },
         onNext: () => deck.next(),
         onPrev: () => deck.prev(),
+        getSnapState: getHeadingSnapState,
+        onSnapStateChange: onHeadingSnapStateChange,
     });
 
     skipChip?.addEventListener("click", () => controller.release("forward"));

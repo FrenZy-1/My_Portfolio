@@ -12,27 +12,28 @@ const sections = [
     },
 ];
 
-function createFlow() {
+function createFlow({ lenis = { scrollTo() {} }, onSnapStateChange } = {}) {
     const root = document.createElement("div");
     document.body.appendChild(root);
     const flow = createHeadingFlow({
         root,
-        lenis: { scrollTo() {} },
+        lenis,
         isSuppressed: () => false,
+        onSnapStateChange,
     });
     flow.setSections(sections);
     return { flow, root };
 }
 
-function update(flow, scrollY) {
+function update(flow, scrollY, now = 1_000, dt = 1 / 60) {
     flow.update({
         scrollY,
         vh: 899,
         vw: 1296,
         drift: 0,
         maxScroll: 4623,
-        dt: 1 / 60,
-        now: 1_000,
+        dt,
+        now,
     });
 }
 
@@ -97,6 +98,51 @@ describe("heading flow queue entrance", () => {
         update(flow, 1_000);
         expect(opacities(root, 0)).toEqual(Array(8).fill("1"));
         expect(opacities(root, 1)).toEqual(Array(15).fill("1"));
+
+        flow.destroy();
+    });
+});
+
+describe("heading flow snap state", () => {
+    afterEach(() => {
+        document.body.innerHTML = "";
+    });
+
+    it("publishes unresolved, pending, animating, then idle states", () => {
+        let target = null;
+        let complete = null;
+        const lenis = {
+            scrollTo: (nextTarget, options) => {
+                target = nextTarget;
+                complete = options.onComplete;
+            },
+        };
+        const seen = new Set();
+        const { flow } = createFlow({
+            lenis,
+            onSnapStateChange: (state) => seen.add(state),
+        });
+
+        expect(flow.getSnapState()).toBe("idle");
+        update(flow, 700);
+        expect(flow.getSnapState()).toBe("unresolved");
+
+        let now = 1_000;
+        for (let frame = 0; frame < 120; frame++) {
+            now += 100;
+            update(flow, 700, now, 0.1);
+            if (flow.getSnapState() === "animating") break;
+        }
+
+        expect(seen.has("pending")).toBe(true);
+        expect(flow.getSnapState()).toBe("animating");
+        expect(target).not.toBeNull();
+        expect(complete).not.toBeNull();
+
+        complete();
+        update(flow, target, now + 100, 0.1);
+        expect(flow.getSnapState()).toBe("idle");
+        expect(seen.has("idle")).toBe(true);
 
         flow.destroy();
     });

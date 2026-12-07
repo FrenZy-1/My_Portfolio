@@ -17,9 +17,28 @@ import { clamp01, railMap } from "./ruler/layout.js";
  * idle snap must not fight it.
  */
 let snapSuppressed = false;
+let headingSnapState = "idle";
+const headingSnapListeners = new Set();
 
 export function setSnapSuppressed(value) {
     snapSuppressed = Boolean(value);
+}
+
+/** Current heading-snap state, published after each heading-flow update. */
+export function getHeadingSnapState() {
+    return headingSnapState;
+}
+
+/** Subscribe to snap transitions. Returns an unsubscribe function. */
+export function onHeadingSnapStateChange(listener) {
+    headingSnapListeners.add(listener);
+    return () => headingSnapListeners.delete(listener);
+}
+
+function publishHeadingSnapState(next) {
+    if (next === headingSnapState) return;
+    headingSnapState = next;
+    for (const listener of headingSnapListeners) listener(next);
 }
 
 export function initSectionChrome() {
@@ -32,6 +51,7 @@ export function initSectionChrome() {
         root: root.querySelector('[data-slot="flow"]'),
         lenis,
         isSuppressed: () => snapSuppressed,
+        onSnapStateChange: publishHeadingSnapState,
     });
 
     const ruler = createScrollRuler({
@@ -117,6 +137,7 @@ export function initSectionChrome() {
             window.removeEventListener("load", measure);
             flow.destroy();
             ruler.destroy();
+            publishHeadingSnapState("idle");
         },
         setSnapSuppressed,
     };

@@ -82,12 +82,18 @@ function measureLabels(labels) {
     return out;
 }
 
-export function createHeadingFlow({ root, lenis, isSuppressed }) {
+export function createHeadingFlow({
+    root,
+    lenis,
+    isSuppressed,
+    onSnapStateChange,
+}) {
     if (!root) {
         return {
             setSections() {},
             remeasure() {},
             rearm() {},
+            getSnapState: () => "idle",
             update() {},
             destroy() {},
         };
@@ -103,6 +109,28 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
         lastY: 0,
         vel: 0,
     };
+    let unresolvedFlipIdx = -1;
+    let publishedSnapState = "idle";
+
+    /** Whether another controller must wait for the heading to settle. */
+    function getSnapState() {
+        if (snapState.snapping) return "animating";
+        if (
+            unresolvedFlipIdx >= 0 &&
+            !prefersReducedMotion() &&
+            !isSuppressed?.()
+        ) {
+            return snapState.since === null ? "unresolved" : "pending";
+        }
+        return "idle";
+    }
+
+    function publishSnapState() {
+        const next = getSnapState();
+        if (next === publishedSnapState) return;
+        publishedSnapState = next;
+        onSnapStateChange?.(next);
+    }
 
     /* ------------------------------------------------------------------ */
     /* DOM + metrics                                                       */
@@ -229,6 +257,7 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
             easing: easeInOutCubic,
             onComplete: () => {
                 snapState.snapping = false;
+                publishSnapState();
             },
         });
     }
@@ -511,12 +540,16 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
         } else {
             snapState.since = null;
         }
+
+        unresolvedFlipIdx = midIdx;
+        publishSnapState();
     }
 
     return {
         setSections,
         remeasure,
         rearm,
+        getSnapState,
         update,
         destroy() {
             window.removeEventListener("wheel", onIntent);

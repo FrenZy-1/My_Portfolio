@@ -61,15 +61,16 @@ This file is the execution tracker for the bug fixes and features requested in t
 
 ## Step 3 — Finish heading snap before deck hijack
 
+**Status:** ✅ Complete
 **Commit:** `fix: settle heading snap before engaging project deck`
 
-- [ ] Expose heading snap status through `sectionChrome.js`.
-- [ ] Add a waiting-for-snap deck state instead of engaging from geometry alone.
-- [ ] Keep Lenis and native wheel input active while waiting.
-- [ ] Engage only after unresolved flips and snap travel finish.
-- [ ] Cancel waiting on section exit or tab change; preserve suppression during actual deck ownership/release.
-- [ ] Unit-test transitions and cancellation; system-test mid-flip entry and release to Skills.
-- [ ] Pass the full verification gate and commit.
+- [x] Expose heading snap status through `sectionChrome.js`.
+- [x] Add a waiting-for-snap deck state instead of engaging from geometry alone.
+- [x] Keep Lenis and native wheel input active while waiting.
+- [x] Engage only after unresolved flips and snap travel finish.
+- [x] Cancel waiting on section exit or tab change; preserve suppression during actual deck ownership/release.
+- [x] Unit-test transitions and cancellation; system-test mid-flip entry and release to Skills.
+- [x] Pass the full verification gate and commit.
 
 ## Step 4 — Scope hijack to cards and let design content grow
 
