@@ -1,0 +1,202 @@
+# Portfolio Build Roadmap
+
+This file is the execution tracker for the bug fixes and features requested in the master prompt.
+
+## Rules
+
+- Complete **one numbered step at a time**. Do not start the next step until every goal in the current step is checked, its tests pass, and its commit exists.
+- Every step must pass its targeted unit/system tests and then the full gate: `npm run verify`.
+- Check visual animation and layout work at desktop and mobile sizes, including reduced motion where relevant.
+- Keep all work on the local feature branch. **Do not push to origin without explicit approval.**
+- Use the existing GSAP ticker for animation. Do not add RAF loops, a physics engine, or another animation library.
+- Keep the dev server on port `5174` when running browser tests.
+
+## Completion gate for every step
+
+- [ ] Implementation goals are complete.
+- [ ] Targeted unit and Playwright system tests pass.
+- [ ] `npm run verify` passes.
+- [ ] Relevant desktop, mobile, keyboard, and reduced-motion checks pass.
+- [ ] No new console errors or unnecessary idle DOM writes.
+- [ ] Visual review is complete for animation/layout work.
+- [ ] The step is committed with a clean worktree.
+
+---
+
+## Step 0 — Test foundation
+
+**Status:** ✅ Complete  
+**Commit:** `test: add unit and browser verification harness`
+
+- [x] Add Vitest, jsdom, and Playwright development dependencies.
+- [x] Add `test:unit`, `test:e2e`, and `verify` package scripts.
+- [x] Configure deterministic unit tests and a Playwright Vite web server on port 5174.
+- [x] Add baseline unit tests for existing pure geometry helpers.
+- [x] Add baseline system tests for page load, console errors, section initialization, and horizontal overflow.
+- [x] Ignore generated test reports and coverage output.
+- [x] Pass `npm run verify` and commit before starting Step 1.
+
+## Step 1 — Restore staggered terminal output
+
+**Commit:** `fix: start terminal sequences from bundled data`
+
+- [ ] Let `Terminal.open()` start a sequence supplied through either bundled `data` or `jsonPath`.
+- [ ] Preserve output order and cancellation/close behaviour.
+- [ ] Unit-test bundled-data startup, output order, and cancellation.
+- [ ] System-test hero and About Me terminal output using Playwright's clock.
+- [ ] Pass the full verification gate and commit.
+
+## Step 2 — Hide About Me's queued heading on the hero
+
+**Commit:** `fix: hide the first queued heading on the hero`
+
+- [ ] Add `FIRST_FADE = 200` to `src/scripts/ruler/layout.js`.
+- [ ] For `queueIdx === 0`, derive `lead` from `scrollY / FIRST_FADE` instead of showing from frame zero.
+- [ ] Leave poses, flip timing, ruler behaviour, and later-word entrances unchanged.
+- [ ] Verify no heading is painted on a fresh hero load and idle style writes remain zero.
+- [ ] Verify fade-in while lifting, complete reversibility, and unchanged second-word timing.
+- [ ] Pass the full verification gate and commit.
+
+## Step 3 — Finish heading snap before deck hijack
+
+**Commit:** `fix: settle heading snap before engaging project deck`
+
+- [ ] Expose heading snap status through `sectionChrome.js`.
+- [ ] Add a waiting-for-snap deck state instead of engaging from geometry alone.
+- [ ] Keep Lenis and native wheel input active while waiting.
+- [ ] Engage only after unresolved flips and snap travel finish.
+- [ ] Cancel waiting on section exit or tab change; preserve suppression during actual deck ownership/release.
+- [ ] Unit-test transitions and cancellation; system-test mid-flip entry and release to Skills.
+- [ ] Pass the full verification gate and commit.
+
+## Step 4 — Scope hijack to cards and let design content grow
+
+**Commit:** `fix: limit scroll hijack to the software card deck`
+
+- [ ] Gate engagement, wheel, keyboard, and re-entry on the software tab being active.
+- [ ] Never rearm the deck while graphic design is selected.
+- [ ] Allow the design panel and section to grow naturally beyond viewport height.
+- [ ] Unit-test the engagement predicate across leave/re-enter.
+- [ ] System-test design-tab scrolling and a multi-row fixture grid taller than the viewport.
+- [ ] Pass the full verification gate and commit.
+
+## Step 5 — Keep navigation working during deck hijack
+
+**Commit:** `fix: release project deck for site navigation`
+
+- [ ] Centralize internal anchor navigation in `nav.js`.
+- [ ] Release the deck before navigation without forward/backward release travel.
+- [ ] Restart Lenis before the requested scroll and close the menu after selection.
+- [ ] Cover nav links and go-to-top while the deck is active.
+- [ ] System-test landings, deck deactivation, Lenis state, and no immediate re-hijack.
+- [ ] Pass the full verification gate and commit.
+
+## Step 6 — Increase stacked heading size to 3rem
+
+**Commit:** `fix: increase stacked section heading size`
+
+- [ ] Change the desktop `.section-flow__letter` size to `3rem` and update the nominal fallback.
+- [ ] Preserve the mobile override and rendered-font measurement.
+- [ ] Verify 48px desktop text, 32px stacked top alignment, unchanged queue/riding sizes, and the `pb-4` button gap.
+- [ ] Re-run reversibility and idle-write checks.
+- [ ] Pass the full verification gate and commit.
+
+## Step 7 — Dynamic Q page loader
+
+**Commit:** `feat: add animated Q page loader`
+
+- [ ] Create shared logo geometry: 14 clockwise ring cells plus two final bottom-right tail cells.
+- [ ] Show a solid themed overlay and build the ring clockwise until loading completes.
+- [ ] Wait for window load, fonts, and a minimum ring cycle, with an approximately eight-second fail-safe.
+- [ ] Complete the Q, drop it with slight rotation, release the background on impact, and scatter the squares.
+- [ ] Remove the overlay and restore scroll exactly once; gate hero terminal/deck startup appropriately.
+- [ ] Reuse GSAP only and provide a static reduced-motion reveal.
+- [ ] Unit-test geometry and state transitions; system-test fast/delayed loads, completion, and reduced motion.
+- [ ] Pass the full verification gate and commit.
+
+## Step 8 — ASCII About Me logo
+
+**Commit:** `feat: render the about logo as ASCII`
+
+- [ ] Generate a responsive monospace ASCII logo from the shared cells.
+- [ ] Replace `<model-viewer>` and remove model-specific theme code and imports.
+- [ ] Remove unused model-viewer/three dependencies after confirming no remaining imports; preserve source assets.
+- [ ] Unit-test ASCII occupancy; system-test both themes, narrow screens, and runtime cleanup.
+- [ ] Review bundle output and pass the full verification gate before committing.
+
+## Step 9 — Sequential resolving About Me text
+
+**Commit:** `feat: reveal about copy with resolving text`
+
+- [ ] Slide About Me text blocks in from the right when the section enters.
+- [ ] Resolve random symbols into final text sequentially: paragraphs, quote, then attribution.
+- [ ] Preserve styled inline content and accessible final text.
+- [ ] Use one GSAP timeline without per-character spans or a persistent loop; show instantly for reduced motion.
+- [ ] Unit-test deterministic resolution; system-test order, single playback, final styling, and accessibility.
+- [ ] Pass the full verification gate and commit.
+
+## Step 10 — Hero-to-About radial wave
+
+**Commit:** `feat: add radial wave on hero exit`
+
+- [ ] Add a latched downward hero-exit crossing, rearmed only after the hero is fully visible again.
+- [ ] Suppress initial deep-link and upward-scroll firing.
+- [ ] Inject one impulse at the actual bottom grid row's horizontal centre with a dedicated scroll strength.
+- [ ] Reuse the existing wave engine/ticker and suppress the effect for reduced motion.
+- [ ] Unit-test origin and trigger logic; system-test propagation, repeat excursions, resize, and reduced motion.
+- [ ] Visually review propagation and pass the full verification gate before committing.
+
+## Step 11 — Looping Q contact visual
+
+**Commit:** `feat: use looping Q animation in contact section`
+
+- [ ] Replace the static contact placeholder with the shared ring-to-Q animation.
+- [ ] Loop formation only: no falling, background release, impact, or breakup.
+- [ ] Preserve contact layout/dialog behaviour and provide a static reduced-motion Q.
+- [ ] Unit-test loop/reset state; system-test repeated loops, themes, scroll freedom, and contact-form operation.
+- [ ] Pass the full verification gate and commit.
+
+## Step 12 — Closable, recoverable, tiled skills windows
+
+**Commit:** `feat: add closable tiled skills windows`
+
+- [ ] Replace fixed placement with a pure window state model and small Hyprland-style dwindle solver.
+- [ ] Add close controls and a persistent taskbar entry for every group.
+- [ ] Hide closed/minimized windows and allow taskbar reopening.
+- [ ] Split the focused/last tile along its longer axis and retile without gaps after closing.
+- [ ] Keep mobile windows in normal flow with a compact taskbar.
+- [ ] Unit-test layouts and close/reopen ordering; system-test closing all windows and varied reopen orders.
+- [ ] Pass the full verification gate and commit.
+
+## Step 13 — Draggable and maximizable skills windows
+
+**Commit:** `feat: add draggable and maximizable skills windows`
+
+- [ ] Add titlebar dragging with pointer capture, movement threshold, click suppression, and workspace clamping.
+- [ ] Convert dragged windows to floating geometry without another animation loop.
+- [ ] Maximize on window click, sending other open windows to the floating left taskbar.
+- [ ] Restore prior tiled/floating layout on outside click or Escape; keep user-closed windows closed.
+- [ ] Make interrupted/maximize-switch actions race-safe and preserve keyboard/focus behaviour.
+- [ ] Disable dragging on mobile while retaining usable maximize/close/taskbar controls.
+- [ ] Unit-test state transitions; system-test drag, maximize, taskbar switching, outside restore, keyboard, mobile, and reduced motion.
+- [ ] Pass the full verification gate and commit.
+
+## Step 14 — FRENZY footer and final regression
+
+**Commit:** `feat: add full-width FRENZY footer`
+
+- [ ] Add a semantic footer after Contact with one accessible `FRENZY` label and six visual letter spans.
+- [ ] Fill the container responsively with flex and `clamp()` sizing; do not add a JS animation or heading-flow word.
+- [ ] Verify existing measurement updates document height, ruler ticks, and the final-section flip.
+- [ ] Test desktop/mobile overflow, accessibility, ruler 100%, Contact flip, and go-to-top/footer clearance.
+- [ ] Run the complete final regression across both themes and pass `npm run verify` before committing.
+
+---
+
+## Final status
+
+- [ ] All 15 steps are committed locally.
+- [ ] Every original bug remains fixed in the final combined system test run.
+- [ ] Every requested feature works at desktop and mobile sizes with reduced-motion fallbacks.
+- [ ] Production build passes and no new console errors remain.
+- [ ] User has reviewed the result; origin push still requires explicit approval.
