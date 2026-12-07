@@ -49,14 +49,15 @@ This file is the execution tracker for the bug fixes and features requested in t
 
 ## Step 2 — Hide About Me's queued heading on the hero
 
+**Status:** ✅ Complete
 **Commit:** `fix: hide the first queued heading on the hero`
 
-- [ ] Add `FIRST_FADE = 200` to `src/scripts/ruler/layout.js`.
-- [ ] For `queueIdx === 0`, derive `lead` from `scrollY / FIRST_FADE` instead of showing from frame zero.
-- [ ] Leave poses, flip timing, ruler behaviour, and later-word entrances unchanged.
-- [ ] Verify no heading is painted on a fresh hero load and idle style writes remain zero.
-- [ ] Verify fade-in while lifting, complete reversibility, and unchanged second-word timing.
-- [ ] Pass the full verification gate and commit.
+- [x] Add `FIRST_FADE = 200` to `src/scripts/ruler/layout.js`.
+- [x] For `queueIdx === 0`, derive `lead` from `scrollY / FIRST_FADE` instead of showing from frame zero.
+- [x] Leave poses, flip timing, ruler behaviour, and later-word entrances unchanged.
+- [x] Verify no heading is painted on a fresh hero load and idle style writes remain zero.
+- [x] Verify fade-in while lifting, complete reversibility, and unchanged second-word timing.
+- [x] Pass the full verification gate and commit.
 
 ## Step 3 — Finish heading snap before deck hijack
 

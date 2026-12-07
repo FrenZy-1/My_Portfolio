@@ -26,6 +26,7 @@
 import {
     ARC,
     DETACH_ZONE,
+    FIRST_FADE,
     FLIP_ZONE,
     HEADING_PX,
     QUEUE_ALPHA,
@@ -306,8 +307,8 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
         // The entrance is a pure fade, gated on the word before it: the
         // incoming label only shows up once its predecessor is on its way
         // into the top slot, which is when the three-word window (incoming +
-        // riding + current) is in play. The first word has no predecessor to
-        // wait for, so it is present from the very first frame.
+        // riding + current) is in play. The first word has no predecessor;
+        // gate it on the scroll instead so it stays hidden over the hero.
         let lead = 1;
         if (queueIdx > 0) {
             const p = phases[queueIdx - 1];
@@ -315,6 +316,8 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
                 p.flipP > 0
                     ? p.flipP
                     : clamp01((vh - p.v) / Math.max(1, vh - flipLine));
+        } else if (queueIdx === 0) {
+            lead = clamp01(scrollY / FIRST_FADE);
         }
         const queueFade = clamp01(lead / 0.6);
 
@@ -414,7 +417,11 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
                 wordAlpha = 1;
             }
 
-            if (!drawn) {
+            // A fully faded word is not drawn at all: painting alpha-0
+            // letters would fill their boxes with the paper colour and
+            // read as solid blocks over the page. Skip it before the visible
+            // write too, or it would toggle opacity twice every frame.
+            if (!drawn || wordAlpha < 0.01) {
                 if (word.visible !== false) {
                     word.visible = false;
                     for (const el of word.letters) el.style.opacity = "0";
@@ -432,18 +439,6 @@ export function createHeadingFlow({ root, lenis, isSuppressed }) {
             for (let k = 0; k < n; k++) {
                 const el = word.letters[k];
                 if (!el) continue;
-
-                // A fully faded word is not drawn at all: painting alpha-0
-                // letters would fill their boxes with the paper colour and
-                // read as solid blocks over the page.
-                if (wordAlpha < 0.01) {
-                    if (word.visible !== false) {
-                        word.visible = false;
-                        for (const letter of word.letters)
-                            letter.style.opacity = "0";
-                    }
-                    break;
-                }
 
                 const si = reverseStagger ? n - 1 - k : k;
                 const pi = clamp01(progress * span - si * sf);

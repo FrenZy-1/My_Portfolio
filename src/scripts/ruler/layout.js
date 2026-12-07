@@ -27,6 +27,12 @@ export const TOP_PAD = 32;
  */
 export const QUEUE_PAD = 88;
 
+/**
+ * Scroll distance over which the first word fades in, in px. Later words
+ * wait for their predecessor; the first one waits for the hero to be left.
+ */
+export const FIRST_FADE = 200;
+
 /** Font sizes, in px. */
 export const HEADING_PX = 32;
 export const RIDING_PX = 19;

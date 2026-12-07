@@ -3,6 +3,16 @@ import { expect, test } from "@playwright/test";
 test("the portfolio initializes without runtime errors or horizontal overflow", async ({
     page,
 }) => {
+    // Repository data is exercised separately; do not make the smoke test
+    // depend on GitHub availability or rate limits.
+    await page.route("**/api/github**", (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify({ notFound: true }),
+        }),
+    );
+
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => {
