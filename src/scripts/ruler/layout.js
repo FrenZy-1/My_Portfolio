@@ -33,8 +33,8 @@ export const QUEUE_PAD = 88;
  */
 export const FIRST_FADE = 200;
 
-/** Font sizes, in px. */
-export const HEADING_PX = 32;
+/** Nominal font sizes, in px. The rendered size is read from the CSS. */
+export const HEADING_PX = 48;
 export const RIDING_PX = 19;
 export const QUEUE_PX = 15;
 

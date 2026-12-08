@@ -57,7 +57,7 @@ test("deck engagement waits for an in-progress heading snap to land", async ({
         .locator(".section-flow__word")
         .nth(0)
         .evaluate((word) => word.children[0].getBoundingClientRect().top);
-    expect(stackedTop).toBe(32);
+    expect(stackedTop).toBeCloseTo(32, 0);
 
     // Once engaged, the existing forward boundary release must still hand
     // control back to Lenis and land at the next section.

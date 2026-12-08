@@ -270,7 +270,7 @@ body::-webkit-scrollbar {
     @apply absolute left-0 top-0 whitespace-pre;
     font-family: var(--font-heading);
     font-weight: 700;
-    font-size: 32px;
+    font-size: 3rem;
     line-height: 1;
     letter-spacing: 0.08em;
     opacity: 0;

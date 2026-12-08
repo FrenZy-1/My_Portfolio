@@ -98,13 +98,14 @@ This file is the execution tracker for the bug fixes and features requested in t
 
 ## Step 6 — Increase stacked heading size to 3rem
 
+**Status:** ✅ Complete
 **Commit:** `fix: increase stacked section heading size`
 
-- [ ] Change the desktop `.section-flow__letter` size to `3rem` and update the nominal fallback.
-- [ ] Preserve the mobile override and rendered-font measurement.
-- [ ] Verify 48px desktop text, 32px stacked top alignment, unchanged queue/riding sizes, and the `pb-4` button gap.
-- [ ] Re-run reversibility and idle-write checks.
-- [ ] Pass the full verification gate and commit.
+- [x] Change the desktop `.section-flow__letter` size to `3rem` and update the nominal fallback.
+- [x] Preserve the mobile override and rendered-font measurement.
+- [x] Verify 48px desktop text, 32px stacked top alignment, unchanged queue/riding sizes, and the `pb-4` button gap.
+- [x] Re-run reversibility and idle-write checks.
+- [x] Pass the full verification gate and commit.
 
 ## Step 7 — Dynamic Q page loader
 
