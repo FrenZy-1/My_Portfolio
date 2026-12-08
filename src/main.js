@@ -4,6 +4,7 @@ import { inject } from "@vercel/analytics";
 
 import { App } from "./background/js/app.js";
 import { Theme } from "./background/js/theme/theme.js";
+import { createHeroWave } from "./scripts/background/heroWave.js";
 
 import "./scripts/siteTheme.js";
 import "./scripts/nav.js";
@@ -45,6 +46,10 @@ let heroVisible = true;
 
 const pageLoader = initPageLoader();
 let loaderDone = pageLoader.isDone();
+const heroWave = createHeroWave({
+    grid: appGrid,
+    injectWave: (...args) => App.injectWave(...args),
+});
 
 function startHeroTerminal() {
     if (!loaderDone || !heroVisible || termPlayed) return;
@@ -64,6 +69,7 @@ pageLoader.done.then(() => {
 
 const heroObs = new IntersectionObserver(
     ([entry]) => {
+        heroWave.onHeroRatio(entry.intersectionRatio);
         App.randomWavesActive = entry.intersectionRatio < 0.3;
 
         if (entry.intersectionRatio >= 0.5) {

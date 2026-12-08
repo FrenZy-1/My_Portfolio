@@ -146,14 +146,15 @@ This file is the execution tracker for the bug fixes and features requested in t
 
 ## Step 10 — Hero-to-About radial wave
 
+**Status:** ✅ Complete
 **Commit:** `feat: add radial wave on hero exit`
 
-- [ ] Add a latched downward hero-exit crossing, rearmed only after the hero is fully visible again.
-- [ ] Suppress initial deep-link and upward-scroll firing.
-- [ ] Inject one impulse at the actual bottom grid row's horizontal centre with a dedicated scroll strength.
-- [ ] Reuse the existing wave engine/ticker and suppress the effect for reduced motion.
-- [ ] Unit-test origin and trigger logic; system-test propagation, repeat excursions, resize, and reduced motion.
-- [ ] Visually review propagation and pass the full verification gate before committing.
+- [x] Add a latched downward hero-exit crossing, rearmed only after the hero is fully visible again.
+- [x] Suppress initial deep-link and upward-scroll firing.
+- [x] Inject one impulse at the actual bottom grid row's horizontal centre with a dedicated scroll strength.
+- [x] Reuse the existing wave engine/ticker and suppress the effect for reduced motion.
+- [x] Unit-test origin and trigger logic; system-test propagation, repeat excursions, resize, and reduced motion.
+- [x] Visually review propagation and pass the full verification gate before committing.
 
 ## Step 11 — Looping Q contact visual
 
