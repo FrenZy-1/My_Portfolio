@@ -169,6 +169,7 @@ This file is the execution tracker for the bug fixes and features requested in t
 
 ## Step 12 — Closable, recoverable, tiled skills windows
 
+**Status:** 🚧 In progress
 **Commit:** `feat: add closable tiled skills windows`
 
 - [ ] Replace fixed placement with a pure window state model and small Hyprland-style dwindle solver.

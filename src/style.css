@@ -546,6 +546,8 @@ body::-webkit-scrollbar {
 .contact-submit:focus-visible,
 .contact-close:focus-visible,
 .hypr-win__maximize:focus-visible,
+.hypr-win__close:focus-visible,
+.hypr-taskbar__item:focus-visible,
 .hypr-bar__ws:focus-visible {
     outline: 2px solid var(--hover-bg);
     outline-offset: 2px;
@@ -1142,38 +1144,62 @@ body::-webkit-scrollbar {
 }
 
 .hypr-grid {
-    @apply relative grid grid-cols-1 gap-4 rounded-md md:grid-cols-12;
+    @apply relative rounded-md;
+    height: clamp(28rem, 62vh, 44rem);
+}
+
+.hypr-desktop.has-taskbar .hypr-grid {
+    margin-left: 3.5rem;
 }
 
 .hypr-win {
     @apply flex cursor-default flex-col overflow-hidden rounded-md bg-default-bg outline outline-1 outline-default-label-text/40 transition-[outline-color,box-shadow] duration-200 ease-out;
+    position: absolute;
+    min-height: 0;
     scroll-margin-top: 6rem;
 }
 
-/* Deliberate asymmetric tiling (desktop) */
-@media (min-width: 768px) {
+.hypr-win[hidden],
+.hypr-taskbar[hidden] {
+    display: none;
+}
+
+.hypr-taskbar {
+    @apply absolute top-14 bottom-0 left-0 z-10 flex w-12 flex-col gap-2;
+}
+
+.hypr-taskbar__item {
+    @apply flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md bg-default-bg font-code text-[14px] outline outline-inherit transition-colors duration-150 ease-in-out hover:bg-default-hover-bg hover:text-default-bg;
+}
+
+.hypr-taskbar__item[data-state="open"] {
+    @apply bg-default-hover-bg text-default-bg;
+}
+
+.hypr-win__close {
+    @apply flex size-8 cursor-pointer items-center justify-center rounded-md bg-transparent text-default-label-text outline outline-inherit transition-colors duration-150 ease-in-out hover:text-default-text;
+}
+
+@media (max-width: 767px) {
     .hypr-grid {
-        grid-template-rows: repeat(2, minmax(0, auto));
+        display: flex;
+        height: auto;
+        flex-direction: column;
+        gap: 1rem;
     }
 
-    .win-languages {
-        grid-column: 1 / 8;
-        grid-row: 1;
+    .hypr-desktop.has-taskbar .hypr-grid {
+        margin-left: 0;
     }
 
-    .win-concepts {
-        grid-column: 1 / 8;
-        grid-row: 2;
+    .hypr-win {
+        position: static;
+        width: 100% !important;
+        height: auto !important;
     }
 
-    .win-frameworks {
-        grid-column: 8 / 13;
-        grid-row: 1;
-    }
-
-    .win-tools {
-        grid-column: 8 / 13;
-        grid-row: 2;
+    .hypr-taskbar {
+        @apply relative top-auto right-auto bottom-auto left-auto w-full flex-row overflow-x-auto;
     }
 }
 

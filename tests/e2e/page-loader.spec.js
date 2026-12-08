@@ -24,10 +24,8 @@ test("the Q loader builds, completes, falls and reveals the hero", async ({
                     if (state && seen.at(-1) !== state) seen.push(state);
                 };
                 const observer = new MutationObserver((records) => {
-                    for (const record of records) {
-                        push(record.oldValue);
-                        push(record.target.dataset.state);
-                    }
+                    for (const record of records) push(record.oldValue);
+                    push(records.at(-1)?.target.dataset.state);
                     if (seen.at(-1) === "done") {
                         observer.disconnect();
                         resolve(seen);
