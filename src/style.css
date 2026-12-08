@@ -1165,7 +1165,9 @@ body::-webkit-scrollbar {
 }
 
 .hypr-taskbar {
-    @apply absolute top-14 bottom-0 left-0 z-10 flex w-12 flex-col gap-2;
+    @apply absolute bottom-0 left-0 z-10 flex w-12 flex-col gap-2;
+    /* Clear the fixed nav, which lives at the same left page padding. */
+    top: 11rem;
 }
 
 .hypr-taskbar__item {
@@ -1198,9 +1200,23 @@ body::-webkit-scrollbar {
         height: auto !important;
     }
 
+    .hypr-win.is-maximized {
+        position: relative;
+        height: min(70vh, 32rem) !important;
+    }
+
     .hypr-taskbar {
         @apply relative top-auto right-auto bottom-auto left-auto w-full flex-row overflow-x-auto;
     }
+}
+
+.hypr-win.is-floating {
+    z-index: 10;
+    box-shadow: 0 14px 34px -14px rgb(0 0 0 / 0.5);
+}
+
+.hypr-win.is-maximized {
+    z-index: 20;
 }
 
 .hypr-win.is-focused {
@@ -1218,7 +1234,7 @@ body::-webkit-scrollbar {
 }
 
 .hypr-win__titlebar {
-    @apply flex items-center justify-between gap-x-3 border-b border-default-label-bg px-3 py-2;
+    @apply flex cursor-grab items-center justify-between gap-x-3 border-b border-default-label-bg px-3 py-2;
     border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
 }
 

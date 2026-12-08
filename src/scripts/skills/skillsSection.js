@@ -1,17 +1,20 @@
 /**
  * Skills section: a small Hyprland-inspired window manager.
  *
- * Windows are closable and reopenable from a floating taskbar. Visible tiled
- * windows are placed by a pure dwindle solver; closed windows are hidden and
- * the remaining tiles reflow without gaps. Desktop uses absolute geometry so
- * floating/maximized windows can share the same stage in later steps; mobile
- * falls back to normal document flow.
+ * Windows are closable, draggable and maximizable. Visible tiled windows are
+ * placed by a pure dwindle solver; floating windows keep their dragged
+ * position; maximizing one window minimizes the others to the floating left
+ * taskbar. Closing is always independent of minimization.
  */
 
 import { escapeHtml, hasFinePointer } from "../utils/prefs.js";
 import { computeDwindleLayout } from "./windowLayout.js";
+import { nextMaximizedId, windowVisualState } from "./windowState.js";
 
 import skillsJson from "../../data/skills/skills.json";
+
+const DRAG_THRESHOLD = 6;
+const TILE_GAP = 16;
 
 export function initSkills() {
     const desktop = document.getElementById("skillsDesktop");
@@ -21,9 +24,12 @@ export function initSkills() {
     if (groups.length === 0) return { destroy() {} };
 
     const items = new Map(
-        groups.map((group) => [group.id, { closed: false, floating: null }]),
+        groups.map((group) => [group.id, { closed: false, floating: null, rect: null }]),
     );
     let focusedId = groups[0].id;
+    let layoutFocusId = focusedId;
+    let maximizedId = null;
+    const suppressClick = new Map();
 
     /* ---------------- build ---------------- */
 
@@ -41,7 +47,7 @@ export function initSkills() {
                 )
                 .join("")}
         </div>
-        <span class="hypr-bar__hint font-code text-[13px] opacity-60" aria-hidden="true">1..${groups.length} focus</span>
+        <span class="hypr-bar__hint font-code text-[13px] opacity-60" aria-hidden="true">click to maximize · esc restore</span>
     `;
     desktop.appendChild(bar);
 
@@ -105,14 +111,31 @@ export function initSkills() {
     const foot = document.createElement("div");
     foot.className = "hypr-foot font-code text-[13px] opacity-60";
     foot.setAttribute("aria-hidden", "true");
-    foot.textContent = "click × to close · taskbar icons to reopen · 1..4 to focus";
+    foot.textContent = "drag titlebars · click a window to maximize · esc restore · × closes";
     desktop.appendChild(foot);
 
     /* ---------------- state + rendering ---------------- */
 
     const findWindow = (id) => windows.find((entry) => entry.group.id === id);
-    const visibleIds = () =>
+    const openIds = () =>
         groups.filter((group) => !items.get(group.id).closed).map((group) => group.id);
+    const visibleIds = () =>
+        openIds().filter((id) => maximizedId === null || id === maximizedId);
+    const visualState = (id) =>
+        windowVisualState({
+            closed: items.get(id).closed,
+            floating: Boolean(items.get(id).floating),
+            id,
+            maximizedId,
+        });
+    const clamp = (value, max) => Math.max(0, Math.min(value, Math.max(0, max)));
+
+    function place(win, rect) {
+        win.style.left = `${rect.x}px`;
+        win.style.top = `${rect.y}px`;
+        win.style.width = `${rect.width}px`;
+        win.style.height = `${rect.height}px`;
+    }
 
     function applyLayout() {
         if (!window.matchMedia("(min-width: 768px)").matches) {
@@ -126,45 +149,69 @@ export function initSkills() {
         }
 
         const bounds = grid.getBoundingClientRect();
+        const tiledIds = visibleIds().filter((id) => !items.get(id).floating);
         const layout = computeDwindleLayout(
-            visibleIds(),
-            { x: 0, y: 0, width: bounds.width, height: bounds.height, gap: 16 },
-            focusedId,
+            tiledIds,
+            { x: 0, y: 0, width: bounds.width, height: bounds.height, gap: TILE_GAP },
+            maximizedId === null ? layoutFocusId : null,
         );
 
         windows.forEach(({ group, win }) => {
+            const item = items.get(group.id);
+            if (visualState(group.id) === "minimized" || visualState(group.id) === "closed") {
+                return;
+            }
+            if (maximizedId === group.id) {
+                const rect = { x: 0, y: 0, width: bounds.width, height: bounds.height };
+                item.rect = rect;
+                place(win, rect);
+                return;
+            }
+            if (item.floating) {
+                place(win, item.floating);
+                return;
+            }
             const rect = layout.get(group.id);
             if (!rect) return;
-            win.style.left = `${rect.x}px`;
-            win.style.top = `${rect.y}px`;
-            win.style.width = `${rect.width}px`;
-            win.style.height = `${rect.height}px`;
+            item.rect = rect;
+            place(win, rect);
         });
     }
 
     function render() {
-        const anyClosed = groups.some((group) => items.get(group.id).closed);
-        desktop.classList.toggle("has-taskbar", anyClosed);
-        taskbar.hidden = !anyClosed;
+        const showTaskbar = groups.some((group) => {
+            const state = visualState(group.id);
+            return state === "closed" || state === "minimized";
+        });
+        desktop.classList.toggle("has-taskbar", showTaskbar);
+        taskbar.hidden = !showTaskbar;
 
         windows.forEach(({ group, win }) => {
-            const visible = !items.get(group.id).closed;
-            win.hidden = !visible;
-            win.classList.toggle("is-focused", visible && group.id === focusedId);
+            const state = visualState(group.id);
+            win.hidden = state === "closed" || state === "minimized";
+            win.classList.toggle("is-focused", state !== "closed" && group.id === focusedId);
+            win.classList.toggle("is-maximized", state === "maximized");
+            win.classList.toggle("is-floating", state === "floating");
         });
 
         bar.querySelectorAll("[data-workspace]").forEach((button) => {
             const id = button.dataset.workspace;
+            const state = visualState(id);
             button.classList.toggle(
                 "is-active",
-                id === focusedId && !items.get(id).closed,
+                id === focusedId && state !== "closed" && state !== "minimized",
             );
         });
 
         taskbar.querySelectorAll("[data-task-window]").forEach((button) => {
-            const item = items.get(button.dataset.taskWindow);
-            button.dataset.state = item.closed ? "closed" : "open";
-            button.setAttribute("aria-pressed", String(!item.closed));
+            const id = button.dataset.taskWindow;
+            const state = visualState(id);
+            button.dataset.state = state;
+            button.setAttribute("aria-pressed", String(state !== "closed"));
+            button.setAttribute(
+                "aria-label",
+                `${state === "closed" ? "Open" : "Focus"} ${findWindow(id)?.group.title ?? id}`,
+            );
         });
 
         applyLayout();
@@ -173,16 +220,37 @@ export function initSkills() {
     function focusWindow(id, { viaKeyboard = false } = {}) {
         const item = items.get(id);
         if (!item || item.closed) return;
+        if (maximizedId !== null && maximizedId !== id) restoreMaximized();
         focusedId = id;
         render();
         if (viaKeyboard) findWindow(id)?.win.focus({ preventScroll: true });
+    }
+
+    function maximizeWindow(id) {
+        if (items.get(id)?.closed || maximizedId === id) return;
+        maximizedId = nextMaximizedId(maximizedId, id);
+        focusedId = id;
+        layoutFocusId = id;
+        render();
+        findWindow(id)?.win.focus({ preventScroll: true });
+    }
+
+    function restoreMaximized({ focus = false } = {}) {
+        if (maximizedId === null) return;
+        const previousId = maximizedId;
+        maximizedId = null;
+        layoutFocusId = focusedId;
+        render();
+        if (focus) findWindow(previousId)?.win.focus({ preventScroll: true });
     }
 
     function closeWindow(id) {
         const item = items.get(id);
         if (!item || item.closed) return;
         item.closed = true;
+        if (maximizedId === id) maximizedId = null;
         if (focusedId === id) focusedId = visibleIds()[0] ?? null;
+        layoutFocusId = focusedId;
         render();
         taskbar
             .querySelector(`[data-task-window="${id}"]`)
@@ -192,34 +260,118 @@ export function initSkills() {
     function openWindow(id) {
         const item = items.get(id);
         if (!item || !item.closed) return;
+        if (maximizedId !== null) restoreMaximized();
         item.closed = false;
         focusedId = id;
+        layoutFocusId = id;
         render();
         findWindow(id)?.win.focus({ preventScroll: true });
+    }
+
+    function startDrag(event, id) {
+        const item = items.get(id);
+        const win = findWindow(id)?.win;
+        const titlebar = event.currentTarget;
+        if (
+            !win ||
+            !item ||
+            maximizedId !== null ||
+            event.button !== 0 ||
+            event.target.closest("button") ||
+            !window.matchMedia("(min-width: 768px)").matches
+        ) {
+            return;
+        }
+
+        // A fast pointer gesture can precede the first layout pass; refresh
+        // geometry before reading the rectangle we are dragging from.
+        applyLayout();
+        const start = item.floating ?? item.rect;
+        if (!start) return;
+        const origin = { x: event.clientX, y: event.clientY };
+        let dragged = false;
+
+        const move = (moveEvent) => {
+            const dx = moveEvent.clientX - origin.x;
+            const dy = moveEvent.clientY - origin.y;
+            if (!dragged && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+            dragged = true;
+
+            const bounds = grid.getBoundingClientRect();
+            item.floating = {
+                x: clamp(start.x + dx, bounds.width - start.width),
+                y: clamp(start.y + dy, bounds.height - start.height),
+                width: start.width,
+                height: start.height,
+            };
+            win.classList.add("is-floating");
+            place(win, item.floating);
+        };
+
+        const end = (endEvent) => {
+            titlebar.removeEventListener("pointermove", move);
+            titlebar.removeEventListener("pointerup", end);
+            titlebar.removeEventListener("pointercancel", end);
+            if (titlebar.hasPointerCapture(endEvent.pointerId)) {
+                titlebar.releasePointerCapture(endEvent.pointerId);
+            }
+            if (dragged) {
+                suppressClick.set(id, true);
+                window.setTimeout(() => suppressClick.set(id, false), 0);
+            }
+        };
+
+        titlebar.setPointerCapture(event.pointerId);
+        titlebar.addEventListener("pointermove", move);
+        titlebar.addEventListener("pointerup", end);
+        titlebar.addEventListener("pointercancel", end);
     }
 
     /* ---------------- events ---------------- */
 
     windows.forEach(({ group, win }) => {
+        const id = group.id;
+        const titlebar = win.querySelector(".hypr-win__titlebar");
+
         if (hasFinePointer()) {
             win.addEventListener("pointerenter", () => {
-                if (!items.get(group.id).closed) focusWindow(group.id);
+                if (!items.get(id).closed && maximizedId === null) focusWindow(id);
             });
         }
 
         win.addEventListener("focus", () => {
-            if (!items.get(group.id).closed) focusWindow(group.id);
+            if (!items.get(id).closed && maximizedId === null) focusWindow(id);
         });
+
+        titlebar?.addEventListener("pointerdown", (event) => startDrag(event, id));
 
         win.querySelector(".hypr-win__close")?.addEventListener("click", (event) => {
             event.stopPropagation();
-            closeWindow(group.id);
+            closeWindow(id);
+        });
+
+        win.addEventListener("click", (event) => {
+            if (
+                event.target.closest("button") ||
+                suppressClick.get(id) ||
+                visualState(id) !== "tiled" && visualState(id) !== "floating"
+            ) {
+                return;
+            }
+            maximizeWindow(id);
         });
 
         win.addEventListener("keydown", (event) => {
             if (event.target === win && (event.key === "Delete" || event.key === "Backspace")) {
                 event.preventDefault();
-                closeWindow(group.id);
+                closeWindow(id);
+                return;
+            }
+            if (event.key === "Enter" || event.key === " ") {
+                if (event.target === win) {
+                    event.preventDefault();
+                    maximizeWindow(id);
+                }
                 return;
             }
             if (/^[1-9]$/.test(event.key)) {
@@ -232,7 +384,7 @@ export function initSkills() {
             }
 
             const visible = visibleIds();
-            const position = visible.indexOf(group.id);
+            const position = visible.indexOf(id);
             let nextId = null;
             if (event.key === "ArrowRight" || event.key === "ArrowDown") {
                 nextId = visible[(position + 1) % visible.length];
@@ -262,9 +414,30 @@ export function initSkills() {
         });
     });
 
+    function onOutsidePointer(event) {
+        if (maximizedId === null) return;
+        const win = findWindow(maximizedId)?.win;
+        if (
+            !win ||
+            win.contains(event.target) ||
+            taskbar.contains(event.target) ||
+            bar.contains(event.target)
+        ) {
+            return;
+        }
+        restoreMaximized();
+    }
+
+    function onGlobalKeydown(event) {
+        if (maximizedId === null || event.key !== "Escape") return;
+        event.preventDefault();
+        restoreMaximized({ focus: true });
+    }
+
+    document.addEventListener("pointerdown", onOutsidePointer, true);
+    window.addEventListener("keydown", onGlobalKeydown);
+
     // The stage height is viewport-derived, so window resize is enough.
-    // Observing the grid here would loop: layout writes are observed as
-    // size changes on the same element.
     const reflow = () => applyLayout();
     window.addEventListener("resize", reflow, { passive: true });
 
@@ -272,6 +445,8 @@ export function initSkills() {
 
     return {
         destroy() {
+            document.removeEventListener("pointerdown", onOutsidePointer, true);
+            window.removeEventListener("keydown", onGlobalKeydown);
             window.removeEventListener("resize", reflow);
             desktop.innerHTML = "";
         },

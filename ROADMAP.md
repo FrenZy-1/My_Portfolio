@@ -182,16 +182,17 @@ This file is the execution tracker for the bug fixes and features requested in t
 
 ## Step 13 — Draggable and maximizable skills windows
 
+**Status:** ✅ Complete
 **Commit:** `feat: add draggable and maximizable skills windows`
 
-- [ ] Add titlebar dragging with pointer capture, movement threshold, click suppression, and workspace clamping.
-- [ ] Convert dragged windows to floating geometry without another animation loop.
-- [ ] Maximize on window click, sending other open windows to the floating left taskbar.
-- [ ] Restore prior tiled/floating layout on outside click or Escape; keep user-closed windows closed.
-- [ ] Make interrupted/maximize-switch actions race-safe and preserve keyboard/focus behaviour.
-- [ ] Disable dragging on mobile while retaining usable maximize/close/taskbar controls.
-- [ ] Unit-test state transitions; system-test drag, maximize, taskbar switching, outside restore, keyboard, mobile, and reduced motion.
-- [ ] Pass the full verification gate and commit.
+- [x] Add titlebar dragging with pointer capture, movement threshold, click suppression, and workspace clamping.
+- [x] Convert dragged windows to floating geometry without another animation loop.
+- [x] Maximize on window click, sending other open windows to the floating left taskbar.
+- [x] Restore prior tiled/floating layout on outside click or Escape; keep user-closed windows closed.
+- [x] Make interrupted/maximize-switch actions race-safe and preserve keyboard/focus behaviour.
+- [x] Disable dragging on mobile while retaining usable maximize/close/taskbar controls.
+- [x] Unit-test state transitions; system-test drag, maximize, taskbar switching, outside restore, keyboard, mobile, and reduced motion.
+- [x] Pass the full verification gate and commit.
 
 ## Step 14 — FRENZY footer and final regression
 

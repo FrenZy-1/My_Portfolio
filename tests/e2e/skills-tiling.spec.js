@@ -39,6 +39,13 @@ test("skills windows close, reopen from the taskbar, and retile", async ({
         if (message.type() === "error") errors.push(message.text());
     });
 
+    await page.route("**/api/github**", (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify({ notFound: true }),
+        }),
+    );
     await page.goto("/");
     await expect(page.locator("#pageLoader")).toHaveCount(0, {
         timeout: 15_000,
