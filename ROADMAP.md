@@ -123,13 +123,14 @@ This file is the execution tracker for the bug fixes and features requested in t
 
 ## Step 8 — ASCII About Me logo
 
+**Status:** ✅ Complete
 **Commit:** `feat: render the about logo as ASCII`
 
-- [ ] Generate a responsive monospace ASCII logo from the shared cells.
-- [ ] Replace `<model-viewer>` and remove model-specific theme code and imports.
-- [ ] Remove unused model-viewer/three dependencies after confirming no remaining imports; preserve source assets.
-- [ ] Unit-test ASCII occupancy; system-test both themes, narrow screens, and runtime cleanup.
-- [ ] Review bundle output and pass the full verification gate before committing.
+- [x] Generate a responsive monospace ASCII logo from the shared cells.
+- [x] Replace `<model-viewer>` and remove model-specific theme code and imports.
+- [x] Remove unused model-viewer/three dependencies after confirming no remaining imports; preserve source assets.
+- [x] Unit-test ASCII occupancy; system-test both themes, narrow screens, and runtime cleanup.
+- [x] Review bundle output and pass the full verification gate before committing.
 
 ## Step 9 — Sequential resolving About Me text
 

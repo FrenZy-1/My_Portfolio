@@ -15,7 +15,7 @@ import aboutMe1Sequence from "./data/terminal/aboutMe1.json";
 import { lenis } from "./scripts/lenis.js";
 
 import gsap from "gsap";
-import "@google/model-viewer";
+import { renderAsciiLogo } from "./scripts/logo/asciiLogo.js";
 
 import { initSectionChrome } from "./scripts/sectionChrome.js";
 import { initProjects } from "./scripts/projects/projectsSection.js";
@@ -110,6 +110,7 @@ const abtTerm1 = new Terminal(document.getElementById("aboutTerminal1"), {
     data: aboutMe1Sequence,
 });
 abtTerm1.open();
+renderAsciiLogo(document.querySelector('[data-slot="about-ascii"]'));
 
 // Projects / Skills / Experience / Contact
 const projectsInstance = initProjects({

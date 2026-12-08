@@ -510,20 +510,11 @@ body::-webkit-scrollbar {
     }
 }
 
-/* 3D Logo */
-model-viewer {
-    animation: float 3.5s ease-in-out infinite;
-}
-
-@keyframes float {
-    0%,
-    100% {
-        transform: translateY(-2rem);
-    }
-
-    50% {
-        transform: translateY(0);
-    }
+/* About Me ASCII logo */
+.about-ascii {
+    @apply m-0 max-w-full overflow-hidden whitespace-pre text-center font-code font-bold leading-none text-default-text;
+    font-size: clamp(1rem, 4vw, 3rem);
+    letter-spacing: 0;
 }
 
 /* ------------------------------------------------------------------------ */

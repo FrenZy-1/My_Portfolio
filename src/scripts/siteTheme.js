@@ -2,7 +2,6 @@ import { Theme } from "../background/js/theme/theme.js";
 
 const root = document.documentElement;
 const highlighter = document.getElementById("themeHighlighter");
-const logo = document.querySelector("model-viewer");
 
 function applyTheme(theme) {
     localStorage.setItem("theme", theme);
@@ -27,43 +26,10 @@ function applyTheme(theme) {
         root.setAttribute("data-theme", theme);
     }
 
+    // The ASCII logo uses currentColor, so it follows the theme with no
+    // additional material or model-specific work.
     Theme.init();
-    changeLogoClr();
 }
-
-function hexToRGBA(hex) {
-    hex = hex.replace("#", "");
-
-    if (hex.length === 3) {
-        hex = hex
-            .split("")
-            .map((c) => c + c)
-            .join("");
-    }
-
-    const r = parseInt(hex.slice(0, 2), 16) / 255;
-    const g = parseInt(hex.slice(2, 4), 16) / 255;
-    const b = parseInt(hex.slice(4, 6), 16) / 255;
-
-    return [r, g, b, 0.6];
-}
-
-function changeLogoClr() {
-    const logoClr = hexToRGBA(
-        getComputedStyle(document.documentElement)
-            .getPropertyValue("--text")
-            .trim(),
-    );
-
-    const mat = logo.model?.materials;
-    if (!mat) return;
-
-    for (const material of logo.model.materials) {
-        material.pbrMetallicRoughness.setBaseColorFactor(logoClr);
-    }
-}
-
-logo.addEventListener("load", changeLogoClr);
 
 let currTheme = localStorage.getItem("theme") ?? "system";
 window.addEventListener("load", () => applyTheme(currTheme));
