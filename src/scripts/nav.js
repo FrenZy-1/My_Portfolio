@@ -1,4 +1,5 @@
 import { lenis } from "./lenis.js";
+import { travelTo } from "./scrollTravel.js";
 import { prefersReducedMotion } from "./utils/prefs.js";
 
 // Nav
@@ -45,7 +46,7 @@ document.addEventListener("click", (event) => {
     if (window.location.hash !== hash) {
         window.history.pushState(null, "", hash);
     }
-    lenis.scrollTo(hash, {
+    travelTo(lenis, hash, {
         duration: prefersReducedMotion() ? 0 : 1.1,
     });
 });

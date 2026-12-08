@@ -10,6 +10,7 @@
  */
 
 import { lenis } from "../lenis.js";
+import { isTraveling, onTravelChange, travelTo } from "../scrollTravel.js";
 import {
     getHeadingSnapState,
     onHeadingSnapStateChange,
@@ -78,15 +79,20 @@ export class DeckScrollController {
         this.evaluate = this.evaluate.bind(this);
         this.onScroll = this.onScroll.bind(this);
         this.onNavigate = this.onNavigate.bind(this);
+        this.onJump = this.onJump.bind(this);
         this.markDirty = () => {
             this.dirty = true;
         };
         this.unsubscribeSnapState = onSnapStateChange?.(this.markDirty);
+        // A scripted scroll that ends on this section must be able to hand
+        // the page over to the deck, so re-evaluate as soon as it lands.
+        this.unsubscribeTravel = onTravelChange(this.markDirty);
 
         window.addEventListener("scroll", this.onScroll, { passive: true });
         window.addEventListener("wheel", this.onWheel, { passive: false });
         window.addEventListener("keydown", this.onKeydown);
         window.addEventListener("portfolio:navigate", this.onNavigate);
+        window.addEventListener("portfolio:jump", this.onJump);
     }
 
     /**
@@ -130,6 +136,11 @@ export class DeckScrollController {
 
         if (this.active || this.locked) return;
 
+        // A scripted scroll (a nav link, the ruler, a heading snap) is
+        // already moving the page. Engaging here would stop Lenis mid-travel
+        // and strand the visitor between sections instead of at the target.
+        if (isTraveling()) return;
+
         // Never freeze Lenis while a peel is unresolved or its resolving
         // travel is running. The heading publishes state changes, which marks
         // the controller dirty so engagement is retried on the same frame.
@@ -169,30 +180,47 @@ export class DeckScrollController {
     /** Site navigation releases the deck without its own release travel. */
     onNavigate() {
         this.waitingForSnap = false;
-        if (this.active) this.release(null);
+        if (this.active) this.release(null, { travel: false });
         else this.locked = true;
     }
 
-    /** Leave deck mode and hand control back to Lenis, optionally moving on. */
-    release(direction) {
+    /**
+     * The ruler is the page's scrollbar: a jump must release the deck so the
+     * page can move, and the deck may take over again once the jump lands.
+     */
+    onJump() {
+        this.waitingForSnap = false;
+        if (this.active) this.release(null, { travel: false, lock: false });
+    }
+
+    /**
+     * Leave deck mode and hand control back to Lenis, optionally moving on.
+     *
+     * `travel: false` releases without moving the page — site navigation
+     * runs its own travel to the requested target. `lock: false` leaves the
+     * controller free to re-engage as soon as the section is covered again.
+     */
+    release(direction, { travel = true, lock = true } = {}) {
         if (!this.active) return;
         this.active = false;
         this.waitingForSnap = false;
-        this.locked = true; // re-engage only after the section is re-entered
+        // Re-engage only after the section is re-entered.
+        this.locked = lock;
         lenis.start();
         this.onRelease?.(direction);
 
         const duration = prefersReducedMotion() ? 0 : 1.1;
         const target = direction === "forward" ? this.nextTarget : this.prevTarget;
 
-        if (target == null) {
+        if (!travel || target == null) {
             setSnapSuppressed(false);
             return;
         }
 
         // The release travel is programmatic: keep the snap suppressed until
-        // the landing is done so it cannot fight the scroll.
-        lenis.scrollTo(target, {
+        // the landing is done so it cannot fight the scroll, and publish the
+        // travel so the deck cannot seize it on the way out.
+        travelTo(lenis, target, {
             duration,
             onComplete: () => setSnapSuppressed(false),
         });
@@ -269,7 +297,9 @@ export class DeckScrollController {
         window.removeEventListener("wheel", this.onWheel);
         window.removeEventListener("keydown", this.onKeydown);
         window.removeEventListener("portfolio:navigate", this.onNavigate);
+        window.removeEventListener("portfolio:jump", this.onJump);
         this.unsubscribeSnapState?.();
+        this.unsubscribeTravel?.();
         this.waitingForSnap = false;
         window.clearTimeout(this.releaseTimer);
         setSnapSuppressed(false);

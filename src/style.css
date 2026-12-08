@@ -1348,6 +1348,27 @@ body::-webkit-scrollbar {
 }
 
 /* ------------------------------------------------------------------------ */
+/* FRENZY footer */
+.frenzy-footer {
+    @apply relative flex w-full items-stretch overflow-hidden pt-8;
+    min-height: clamp(10rem, 28vh, 24rem);
+    padding-bottom: 5rem; /* keeps the fixed go-to-top button clear */
+}
+
+.frenzy-footer__letters {
+    @apply flex w-full items-stretch justify-between;
+    font-family: var(--font-heading);
+    font-size: clamp(4rem, 17vw, 16rem);
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: 0.75;
+    color: var(--text);
+}
+
+.frenzy-footer__letters > span {
+    @apply block;
+}
+
 /* Contact Section + popup                                                  */
 /* ------------------------------------------------------------------------ */
 

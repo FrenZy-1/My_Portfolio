@@ -15,6 +15,7 @@
  */
 
 import { EDGE_PAD, JUMP_DUR, clamp01, easeOutExpo, railMap } from "./layout.js";
+import { travelTo } from "../scrollTravel.js";
 
 /** Spacing of the minor ticks, in percent of the document. Must divide 25 so
  * the major labels land on 0/25/50/75/100 rather than skipping quarters. */
@@ -73,7 +74,11 @@ export function createScrollRuler({ root, lenis, onIntent }) {
     function jumpTo(clientY) {
         const p = progressAt(clientY);
         const target = p * Math.max(1, docH - window.innerHeight);
-        lenis.scrollTo(target, {
+        // The ruler is the page's scrollbar, so it has to work even while
+        // the card deck owns the scroll: the deck is released first, then
+        // the jump runs as a normal scripted travel.
+        window.dispatchEvent(new CustomEvent("portfolio:jump"));
+        travelTo(lenis, target, {
             duration: JUMP_DUR,
             easing: easeOutExpo,
         });

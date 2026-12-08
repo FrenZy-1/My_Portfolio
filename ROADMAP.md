@@ -158,27 +158,27 @@ This file is the execution tracker for the bug fixes and features requested in t
 
 ## Step 11 — Looping Q contact visual
 
-**Status:** 🚧 In progress
+**Status:** ✅ Complete
 **Commit:** `feat: use looping Q animation in contact section`
 
-- [ ] Replace the static contact placeholder with the shared ring-to-Q animation.
-- [ ] Loop formation only: no falling, background release, impact, or breakup.
-- [ ] Preserve contact layout/dialog behaviour and provide a static reduced-motion Q.
-- [ ] Unit-test loop/reset state; system-test repeated loops, themes, scroll freedom, and contact-form operation.
-- [ ] Pass the full verification gate and commit.
+- [x] Replace the static contact placeholder with the shared ring-to-Q animation.
+- [x] Loop formation only: no falling, background release, impact, or breakup.
+- [x] Preserve contact layout/dialog behaviour and provide a static reduced-motion Q.
+- [x] Unit-test loop/reset state; system-test repeated loops, themes, scroll freedom, and contact-form operation.
+- [x] Pass the full verification gate and commit.
 
 ## Step 12 — Closable, recoverable, tiled skills windows
 
-**Status:** 🚧 In progress
+**Status:** ✅ Complete
 **Commit:** `feat: add closable tiled skills windows`
 
-- [ ] Replace fixed placement with a pure window state model and small Hyprland-style dwindle solver.
-- [ ] Add close controls and a persistent taskbar entry for every group.
-- [ ] Hide closed/minimized windows and allow taskbar reopening.
-- [ ] Split the focused/last tile along its longer axis and retile without gaps after closing.
-- [ ] Keep mobile windows in normal flow with a compact taskbar.
-- [ ] Unit-test layouts and close/reopen ordering; system-test closing all windows and varied reopen orders.
-- [ ] Pass the full verification gate and commit.
+- [x] Replace fixed placement with a pure window state model and small Hyprland-style dwindle solver.
+- [x] Add close controls and a persistent taskbar entry for every group.
+- [x] Hide closed/minimized windows and allow taskbar reopening.
+- [x] Split the focused/last tile along its longer axis and retile without gaps after closing.
+- [x] Keep mobile windows in normal flow with a compact taskbar.
+- [x] Unit-test layouts and close/reopen ordering; system-test closing all windows and varied reopen orders.
+- [x] Pass the full verification gate and commit.
 
 ## Step 13 — Draggable and maximizable skills windows
 
@@ -196,20 +196,23 @@ This file is the execution tracker for the bug fixes and features requested in t
 
 ## Step 14 — FRENZY footer and final regression
 
+**Status:** ✅ Complete
 **Commit:** `feat: add full-width FRENZY footer`
 
-- [ ] Add a semantic footer after Contact with one accessible `FRENZY` label and six visual letter spans.
-- [ ] Fill the container responsively with flex and `clamp()` sizing; do not add a JS animation or heading-flow word.
-- [ ] Verify existing measurement updates document height, ruler ticks, and the final-section flip.
-- [ ] Test desktop/mobile overflow, accessibility, ruler 100%, Contact flip, and go-to-top/footer clearance.
-- [ ] Run the complete final regression across both themes and pass `npm run verify` before committing.
+- [x] Add a semantic footer after Contact with one accessible `FRENZY` label and six visual letter spans.
+- [x] Fill the container responsively with flex and `clamp()` sizing; do not add a JS animation or heading-flow word.
+- [x] Verify existing measurement updates document height, ruler ticks, and the final-section flip.
+- [x] Test desktop/mobile overflow, accessibility, ruler 100%, Contact flip, and go-to-top/footer clearance.
+- [x] Keep scripted scrolls (nav, ruler jumps, deck release) from being seized by the card deck.
+- [x] Keep the ruler usable while the card deck owns the scroll.
+- [x] Run the complete final regression across both themes and pass `npm run verify` before committing.
 
 ---
 
 ## Final status
 
-- [ ] All 15 steps are committed locally.
-- [ ] Every original bug remains fixed in the final combined system test run.
-- [ ] Every requested feature works at desktop and mobile sizes with reduced-motion fallbacks.
-- [ ] Production build passes and no new console errors remain.
+- [x] All 15 steps are committed locally.
+- [x] Every original bug remains fixed in the final combined system test run.
+- [x] Every requested feature works at desktop and mobile sizes with reduced-motion fallbacks.
+- [x] Production build passes and no new console errors remain.
 - [ ] User has reviewed the result; origin push still requires explicit approval.

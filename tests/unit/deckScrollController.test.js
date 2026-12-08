@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { lenis } from "../../src/scripts/lenis.js";
 import { DeckScrollController } from "../../src/scripts/projects/projectsSection.js";
+import { beginTravel, endTravel } from "../../src/scripts/scrollTravel.js";
 
 function setup(initialState = "unresolved", initialEnabled = true) {
     let snapState = initialState;
@@ -43,6 +44,7 @@ function setup(initialState = "unresolved", initialEnabled = true) {
         deck,
         onNext,
         onEngage,
+        onRelease,
         setRect(next) {
             rect = next;
         },
@@ -170,6 +172,44 @@ describe("DeckScrollController snap handshake", () => {
         controller.tick();
         expect(controller.active).toBe(true);
         expect(lenis.stop).toHaveBeenCalledOnce();
+
+        controller.destroy();
+    });
+
+    it("does not seize a scripted scroll that crosses the section", () => {
+        const { controller, onEngage } = setup("idle");
+        const travel = beginTravel();
+
+        controller.tick();
+
+        expect(controller.active).toBe(false);
+        expect(onEngage).not.toHaveBeenCalled();
+        expect(lenis.stop).not.toHaveBeenCalled();
+
+        // The travel ends: the deck may take over on the next frame.
+        endTravel(travel);
+        controller.tick();
+
+        expect(controller.active).toBe(true);
+        expect(onEngage).toHaveBeenCalledOnce();
+        expect(lenis.stop).toHaveBeenCalledOnce();
+
+        controller.destroy();
+    });
+
+    it("releases the deck when the ruler jumps the page", () => {
+        const { controller, onRelease } = setup("idle");
+        controller.tick();
+        expect(controller.active).toBe(true);
+
+        window.dispatchEvent(new CustomEvent("portfolio:jump"));
+
+        expect(controller.active).toBe(false);
+        expect(onRelease).toHaveBeenCalledWith(null);
+        expect(lenis.start).toHaveBeenCalled();
+        // The jump owns the travel, so the deck may take over again once the
+        // section is covered once more.
+        expect(controller.locked).toBe(false);
 
         controller.destroy();
     });
