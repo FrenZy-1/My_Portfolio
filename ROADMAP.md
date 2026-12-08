@@ -86,14 +86,15 @@ This file is the execution tracker for the bug fixes and features requested in t
 
 ## Step 5 — Keep navigation working during deck hijack
 
+**Status:** ✅ Complete
 **Commit:** `fix: release project deck for site navigation`
 
-- [ ] Centralize internal anchor navigation in `nav.js`.
-- [ ] Release the deck before navigation without forward/backward release travel.
-- [ ] Restart Lenis before the requested scroll and close the menu after selection.
-- [ ] Cover nav links and go-to-top while the deck is active.
-- [ ] System-test landings, deck deactivation, Lenis state, and no immediate re-hijack.
-- [ ] Pass the full verification gate and commit.
+- [x] Centralize internal anchor navigation in `nav.js`.
+- [x] Release the deck before navigation without forward/backward release travel.
+- [x] Restart Lenis before the requested scroll and close the menu after selection.
+- [x] Cover nav links and go-to-top while the deck is active.
+- [x] System-test landings, deck deactivation, Lenis state, and no immediate re-hijack.
+- [x] Pass the full verification gate and commit.
 
 ## Step 6 — Increase stacked heading size to 3rem
 

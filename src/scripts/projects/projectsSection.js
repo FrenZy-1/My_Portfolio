@@ -77,6 +77,7 @@ export class DeckScrollController {
         this.onKeydown = this.onKeydown.bind(this);
         this.evaluate = this.evaluate.bind(this);
         this.onScroll = this.onScroll.bind(this);
+        this.onNavigate = this.onNavigate.bind(this);
         this.markDirty = () => {
             this.dirty = true;
         };
@@ -85,6 +86,7 @@ export class DeckScrollController {
         window.addEventListener("scroll", this.onScroll, { passive: true });
         window.addEventListener("wheel", this.onWheel, { passive: false });
         window.addEventListener("keydown", this.onKeydown);
+        window.addEventListener("portfolio:navigate", this.onNavigate);
     }
 
     /**
@@ -162,6 +164,13 @@ export class DeckScrollController {
         lenis.start();
         setSnapSuppressed(false);
         this.onRelease?.(null);
+    }
+
+    /** Site navigation releases the deck without its own release travel. */
+    onNavigate() {
+        this.waitingForSnap = false;
+        if (this.active) this.release(null);
+        else this.locked = true;
     }
 
     /** Leave deck mode and hand control back to Lenis, optionally moving on. */
@@ -259,6 +268,7 @@ export class DeckScrollController {
         window.removeEventListener("scroll", this.onScroll);
         window.removeEventListener("wheel", this.onWheel);
         window.removeEventListener("keydown", this.onKeydown);
+        window.removeEventListener("portfolio:navigate", this.onNavigate);
         this.unsubscribeSnapState?.();
         this.waitingForSnap = false;
         window.clearTimeout(this.releaseTimer);
