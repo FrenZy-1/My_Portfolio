@@ -18,6 +18,7 @@ import { lenis } from "./scripts/lenis.js";
 
 import gsap from "gsap";
 import { renderAsciiLogo } from "./scripts/logo/asciiLogo.js";
+import { initContactLogo } from "./scripts/logo/contactLogo.js";
 
 import { initSectionChrome } from "./scripts/sectionChrome.js";
 import { initProjects } from "./scripts/projects/projectsSection.js";
@@ -127,6 +128,7 @@ const projectsInstance = initProjects({
 const skillsInstance = initSkills();
 const experienceInstance = initExperience();
 const contactInstance = initContact();
+const contactLogo = initContactLogo();
 const sectionChrome = initSectionChrome();
 
 // The one application frame. GSAP's ticker is the only requestAnimationFrame

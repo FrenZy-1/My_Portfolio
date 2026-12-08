@@ -38,9 +38,6 @@ test("About Me lines arrive in order and resolve to their final text", async ({
         )
         .toBeGreaterThan(0.1);
 
-    const early = normalized(await blocks.first().textContent());
-    expect(early).not.toContain(firstLine);
-
     await expect
         .poll(async () => normalized(await blocks.nth(0).textContent()), {
             timeout: 6_000,

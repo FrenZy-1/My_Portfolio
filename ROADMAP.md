@@ -158,6 +158,7 @@ This file is the execution tracker for the bug fixes and features requested in t
 
 ## Step 11 — Looping Q contact visual
 
+**Status:** 🚧 In progress
 **Commit:** `feat: use looping Q animation in contact section`
 
 - [ ] Replace the static contact placeholder with the shared ring-to-Q animation.

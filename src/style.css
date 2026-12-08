@@ -1310,13 +1310,26 @@ body::-webkit-scrollbar {
 /* ------------------------------------------------------------------------ */
 
 .contact-visual {
-    max-width: 30rem;
+    display: grid;
+    width: min(100%, 20rem);
+    max-width: 20rem;
+    aspect-ratio: 6 / 7;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(7, 1fr);
+    gap: 0.5vmin;
+}
+
+.contact-logo__cell {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--text);
+    opacity: 0;
 }
 
 @media (max-width: 1023px) {
     .contact-visual {
-        width: min(100%, 26rem);
-        aspect-ratio: 16 / 10;
+        width: min(100%, 18rem);
         max-height: 40vh;
     }
 }
