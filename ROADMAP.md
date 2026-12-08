@@ -134,14 +134,15 @@ This file is the execution tracker for the bug fixes and features requested in t
 
 ## Step 9 — Sequential resolving About Me text
 
+**Status:** ✅ Complete
 **Commit:** `feat: reveal about copy with resolving text`
 
-- [ ] Slide About Me text blocks in from the right when the section enters.
-- [ ] Resolve random symbols into final text sequentially: paragraphs, quote, then attribution.
-- [ ] Preserve styled inline content and accessible final text.
-- [ ] Use one GSAP timeline without per-character spans or a persistent loop; show instantly for reduced motion.
-- [ ] Unit-test deterministic resolution; system-test order, single playback, final styling, and accessibility.
-- [ ] Pass the full verification gate and commit.
+- [x] Slide About Me text blocks in from the right when the section enters.
+- [x] Resolve random symbols into final text sequentially: paragraphs, quote, then attribution.
+- [x] Preserve styled inline content and accessible final text.
+- [x] Use one GSAP timeline without per-character spans or a persistent loop; show instantly for reduced motion.
+- [x] Unit-test deterministic resolution; system-test order, single playback, final styling, and accessibility.
+- [x] Pass the full verification gate and commit.
 
 ## Step 10 — Hero-to-About radial wave
 

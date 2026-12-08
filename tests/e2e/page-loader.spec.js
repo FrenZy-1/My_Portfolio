@@ -20,10 +20,15 @@ test("the Q loader builds, completes, falls and reveals the hero", async ({
                 const seen = [root?.dataset.state ?? "loading"];
                 if (!root) return resolve(seen);
 
-                const observer = new MutationObserver(() => {
-                    const state = root.dataset.state;
+                const push = (state) => {
                     if (state && seen.at(-1) !== state) seen.push(state);
-                    if (state === "done") {
+                };
+                const observer = new MutationObserver((records) => {
+                    for (const record of records) {
+                        push(record.oldValue);
+                        push(record.target.dataset.state);
+                    }
+                    if (seen.at(-1) === "done") {
                         observer.disconnect();
                         resolve(seen);
                     }
@@ -31,6 +36,7 @@ test("the Q loader builds, completes, falls and reveals the hero", async ({
                 observer.observe(root, {
                     attributes: true,
                     attributeFilter: ["data-state"],
+                    attributeOldValue: true,
                 });
                 setTimeout(() => {
                     observer.disconnect();

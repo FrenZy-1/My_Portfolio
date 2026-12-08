@@ -6,6 +6,9 @@ test("deck engagement waits for an in-progress heading snap to land", async ({
     test.setTimeout(45_000);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
+    await expect(page.locator("#pageLoader")).toHaveCount(0, {
+        timeout: 15_000,
+    });
     await expect(page.locator(".section-flow__word")).toHaveCount(5);
 
     await page.evaluate(async () => {

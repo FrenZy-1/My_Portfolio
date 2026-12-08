@@ -9,6 +9,7 @@ import "./scripts/siteTheme.js";
 import "./scripts/nav.js";
 import { Terminal } from "./scripts/terminal/terminal.js";
 import { initPageLoader } from "./scripts/logo/logoLoader.js";
+import { initAboutReveal } from "./scripts/about/aboutReveal.js";
 
 import heroSequence from "./data/terminal/hero.json";
 import aboutMe1Sequence from "./data/terminal/aboutMe1.json";
@@ -111,6 +112,7 @@ const abtTerm1 = new Terminal(document.getElementById("aboutTerminal1"), {
 });
 abtTerm1.open();
 renderAsciiLogo(document.querySelector('[data-slot="about-ascii"]'));
+const aboutReveal = initAboutReveal();
 
 // Projects / Skills / Experience / Contact
 const projectsInstance = initProjects({
