@@ -358,6 +358,37 @@ body::-webkit-scrollbar {
     }
 }
 
+/* Page loader */
+.page-loader {
+    @apply fixed inset-0 z-[100] overflow-hidden;
+    pointer-events: auto;
+}
+
+.page-loader__sheet {
+    @apply absolute inset-0;
+    background: var(--bg);
+}
+
+.page-loader__logo {
+    position: absolute;
+    inset: 0;
+    width: min(12rem, 36vmin);
+    height: min(14rem, 42vmin);
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(7, 1fr);
+    gap: 0.35vmin;
+}
+
+.page-loader__cell {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--text);
+    opacity: 0;
+}
+
 /* Nav */
 #menuContainer {
     height: 0;

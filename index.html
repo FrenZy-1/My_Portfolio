@@ -19,6 +19,19 @@
         </script>
     </head>
     <body>
+        <!-- One-shot page loader: the logo is populated by logoLoader.js -->
+        <div
+            id="pageLoader"
+            class="page-loader"
+            role="status"
+            aria-live="polite"
+            data-state="loading"
+        >
+            <div class="page-loader__sheet"></div>
+            <div class="page-loader__logo" data-slot="loader-logo"></div>
+            <span class="sr-only">Loading portfolio</span>
+        </div>
+
         <!-- Background -->
         <canvas
             id="mainCanvas"

@@ -8,6 +8,7 @@ import { Theme } from "./background/js/theme/theme.js";
 import "./scripts/siteTheme.js";
 import "./scripts/nav.js";
 import { Terminal } from "./scripts/terminal/terminal.js";
+import { initPageLoader } from "./scripts/logo/logoLoader.js";
 
 import heroSequence from "./data/terminal/hero.json";
 import aboutMe1Sequence from "./data/terminal/aboutMe1.json";
@@ -41,6 +42,25 @@ let termPlayed = false;
 const returnToTopBtn = document.getElementById("returnToTop");
 let heroVisible = true;
 
+const pageLoader = initPageLoader();
+let loaderDone = pageLoader.isDone();
+
+function startHeroTerminal() {
+    if (!loaderDone || !heroVisible || termPlayed) return;
+    termPlayed = true;
+    timer = setTimeout(async () => {
+        await heroTerm.open();
+        setTimeout(() => {
+            if (heroVisible) contentIndicator.classList.remove("opacity-0");
+        }, 3_000);
+    }, 4_000);
+}
+
+pageLoader.done.then(() => {
+    loaderDone = true;
+    startHeroTerminal();
+});
+
 const heroObs = new IntersectionObserver(
     ([entry]) => {
         App.randomWavesActive = entry.intersectionRatio < 0.3;
@@ -65,22 +85,16 @@ const heroObs = new IntersectionObserver(
 
             returnToTopBtn.classList.add("scale-0");
 
-            if (!termPlayed) {
-                termPlayed = true;
-                timer = setTimeout(async () => {
-                    await heroTerm.open();
-                    setTimeout(async () => {
-                        if (heroVisible) {
-                            contentIndicator.classList.remove("opacity-0");
-                        }
-                    }, 3000);
-                }, 4000);
-            }
+            startHeroTerminal();
         } else {
             heroVisible = false;
             returnToTopBtn.classList.remove("scale-0");
             contentIndicator.classList.add("opacity-0");
-            clearTimeout(timer);
+            if (timer) {
+                clearTimeout(timer);
+                timer = null;
+                termPlayed = false;
+            }
             heroTerm.close();
         }
     },
@@ -98,7 +112,9 @@ const abtTerm1 = new Terminal(document.getElementById("aboutTerminal1"), {
 abtTerm1.open();
 
 // Projects / Skills / Experience / Contact
-const projectsInstance = initProjects();
+const projectsInstance = initProjects({
+    canEngage: () => pageLoader.isDone(),
+});
 const skillsInstance = initSkills();
 const experienceInstance = initExperience();
 const contactInstance = initContact();

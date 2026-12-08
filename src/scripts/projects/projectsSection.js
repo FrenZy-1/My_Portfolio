@@ -385,7 +385,7 @@ function extractGroups(data) {
     return { software, design };
 }
 
-export function initProjects() {
+export function initProjects({ canEngage = () => true } = {}) {
     const section = document.getElementById("projects");
     if (!section) return { tick() {}, destroy() {} };
 
@@ -493,7 +493,7 @@ export function initProjects() {
         onPrev: () => deck.prev(),
         getSnapState: getHeadingSnapState,
         onSnapStateChange: onHeadingSnapStateChange,
-        isEnabled: () => activeTab === "software",
+        isEnabled: () => activeTab === "software" && canEngage(),
     });
 
     skipChip?.addEventListener("click", () => controller.release("forward"));

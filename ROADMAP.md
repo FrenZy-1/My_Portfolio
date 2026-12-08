@@ -109,16 +109,17 @@ This file is the execution tracker for the bug fixes and features requested in t
 
 ## Step 7 — Dynamic Q page loader
 
+**Status:** ✅ Complete
 **Commit:** `feat: add animated Q page loader`
 
-- [ ] Create shared logo geometry: 14 clockwise ring cells plus two final bottom-right tail cells.
-- [ ] Show a solid themed overlay and build the ring clockwise until loading completes.
-- [ ] Wait for window load, fonts, and a minimum ring cycle, with an approximately eight-second fail-safe.
-- [ ] Complete the Q, drop it with slight rotation, release the background on impact, and scatter the squares.
-- [ ] Remove the overlay and restore scroll exactly once; gate hero terminal/deck startup appropriately.
-- [ ] Reuse GSAP only and provide a static reduced-motion reveal.
-- [ ] Unit-test geometry and state transitions; system-test fast/delayed loads, completion, and reduced motion.
-- [ ] Pass the full verification gate and commit.
+- [x] Create shared logo geometry: 14 clockwise ring cells plus two final bottom-right tail cells.
+- [x] Show a solid themed overlay and build the ring clockwise until loading completes.
+- [x] Wait for window load, fonts, and a minimum ring cycle, with an approximately eight-second fail-safe.
+- [x] Complete the Q, drop it with slight rotation, release the background on impact, and scatter the squares.
+- [x] Remove the overlay and restore scroll exactly once; gate hero terminal/deck startup appropriately.
+- [x] Reuse GSAP only and provide a static reduced-motion reveal.
+- [x] Unit-test geometry and state transitions; system-test fast/delayed loads, completion, and reduced motion.
+- [x] Pass the full verification gate and commit.
 
 ## Step 8 — ASCII About Me logo
 

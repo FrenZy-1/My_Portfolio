@@ -34,6 +34,9 @@ test("site links and go-to-top release the deck before navigating", async ({
 }) => {
     test.setTimeout(60_000);
     await page.goto("/");
+    await expect(page.locator("#pageLoader")).toHaveCount(0, {
+        timeout: 15_000,
+    });
 
     await goToSection(page, "projects");
     await expect(page.locator("#projects")).toHaveClass(/is-deck-active/, {
