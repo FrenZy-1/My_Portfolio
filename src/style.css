@@ -1007,6 +1007,22 @@ model-viewer {
 }
 
 /* Graphic design grid */
+/* The card deck needs a viewport-sized stage; the design grid does not.
+   Let its rows determine the panel and section height instead of squeezing
+   them into the viewport. */
+#projects .proj-design:not([hidden]),
+#projects .proj-design:not([hidden]) [data-slot="design-grid"] {
+    flex: none;
+}
+
+#projects .proj-design:not([hidden]) [data-slot="design-grid"] {
+    align-items: flex-start;
+}
+
+#projects .proj-design:not([hidden]) .design-grid {
+    align-content: start;
+}
+
 .design-grid {
     @apply grid w-full list-none grid-cols-1 content-center gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3;
 }

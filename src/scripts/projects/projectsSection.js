@@ -49,6 +49,7 @@ export class DeckScrollController {
         prevTarget,
         getSnapState = () => "idle",
         onSnapStateChange,
+        isEnabled = () => true,
     }) {
         this.section = section;
         this.deck = deck;
@@ -59,6 +60,7 @@ export class DeckScrollController {
         this.nextTarget = nextTarget;
         this.prevTarget = prevTarget;
         this.getSnapState = getSnapState;
+        this.isEnabled = isEnabled;
 
         this.active = false;
         this.waitingForSnap = false;
@@ -109,6 +111,12 @@ export class DeckScrollController {
     }
 
     evaluate() {
+        if (!this.isEnabled()) {
+            this.waitingForSnap = false;
+            if (this.active) this.disengage();
+            return;
+        }
+
         const covering = this.isCovering();
 
         if (!covering) {
@@ -132,7 +140,7 @@ export class DeckScrollController {
     }
 
     engage() {
-        if (this.active) return;
+        if (this.active || !this.isEnabled()) return;
         if (this.getSnapState() !== "idle") {
             this.waitingForSnap = true;
             return;
@@ -187,7 +195,7 @@ export class DeckScrollController {
     }
 
     onWheel(event) {
-        if (!this.active) return;
+        if (!this.active || !this.isEnabled()) return;
         if (event.ctrlKey) return; // pinch-zoom gestures stay native
         if (document.querySelector("dialog[open]")) return; // modal owns the input
 
@@ -220,7 +228,7 @@ export class DeckScrollController {
     }
 
     onKeydown(event) {
-        if (!this.active) return;
+        if (!this.active || !this.isEnabled()) return;
         if (document.querySelector("dialog[open]")) return; // modal owns Escape/arrows
         if (event.target instanceof HTMLElement) {
             const tag = event.target.tagName;
@@ -456,6 +464,8 @@ export function initProjects() {
 
     /* ---------------- scroll controller (software tab) ---------------- */
 
+    let activeTab = "software";
+
     const controller = new DeckScrollController({
         section,
         deck,
@@ -473,13 +483,12 @@ export function initProjects() {
         onPrev: () => deck.prev(),
         getSnapState: getHeadingSnapState,
         onSnapStateChange: onHeadingSnapStateChange,
+        isEnabled: () => activeTab === "software",
     });
 
     skipChip?.addEventListener("click", () => controller.release("forward"));
 
     /* ---------------- tabs ---------------- */
-
-    let activeTab = "software";
 
     function selectTab(next, { focus = false } = {}) {
         if (next === activeTab) return;

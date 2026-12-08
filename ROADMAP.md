@@ -74,14 +74,15 @@ This file is the execution tracker for the bug fixes and features requested in t
 
 ## Step 4 — Scope hijack to cards and let design content grow
 
+**Status:** ✅ Complete
 **Commit:** `fix: limit scroll hijack to the software card deck`
 
-- [ ] Gate engagement, wheel, keyboard, and re-entry on the software tab being active.
-- [ ] Never rearm the deck while graphic design is selected.
-- [ ] Allow the design panel and section to grow naturally beyond viewport height.
-- [ ] Unit-test the engagement predicate across leave/re-enter.
-- [ ] System-test design-tab scrolling and a multi-row fixture grid taller than the viewport.
-- [ ] Pass the full verification gate and commit.
+- [x] Gate engagement, wheel, keyboard, and re-entry on the software tab being active.
+- [x] Never rearm the deck while graphic design is selected.
+- [x] Allow the design panel and section to grow naturally beyond viewport height.
+- [x] Unit-test the engagement predicate across leave/re-enter.
+- [x] System-test design-tab scrolling and a multi-row fixture grid taller than the viewport.
+- [x] Pass the full verification gate and commit.
 
 ## Step 5 — Keep navigation working during deck hijack
 
