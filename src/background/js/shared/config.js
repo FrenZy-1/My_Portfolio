@@ -25,6 +25,7 @@ export const Config = {
 		force: {
 			hover: 2.5,
 			click: 14,
+			scroll: 10,
 		},
 		effect: {
 			scale: 8,

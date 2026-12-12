@@ -9,7 +9,13 @@
  *   and the prev/next buttons all provide a way out or through.
  */
 
-import { lenis, snap } from "../lenis.js";
+import { lenis } from "../lenis.js";
+import { isTraveling, onTravelChange, travelTo } from "../scrollTravel.js";
+import {
+    getHeadingSnapState,
+    onHeadingSnapStateChange,
+    setSnapSuppressed,
+} from "../sectionChrome.js";
 import {
     hasFinePointer,
     normalizeWheelDelta,
@@ -31,11 +37,21 @@ import projectsJson from "../../data/projects/projects.json";
 
 const STEP_THRESHOLD = 90;
 const STEP_COOLDOWN = 425;
-/** Extra settle time before re-arming the mandatory snap after a release scroll. */
-const SNAP_SETTLE_EXTRA_MS = 150;
 
-class DeckScrollController {
-    constructor({ section, deck, onNext, onPrev, onEngage, onRelease, nextTarget, prevTarget }) {
+export class DeckScrollController {
+    constructor({
+        section,
+        deck,
+        onNext,
+        onPrev,
+        onEngage,
+        onRelease,
+        nextTarget,
+        prevTarget,
+        getSnapState = () => "idle",
+        onSnapStateChange,
+        isEnabled = () => true,
+    }) {
         this.section = section;
         this.deck = deck;
         this.onNext = onNext;
@@ -44,23 +60,39 @@ class DeckScrollController {
         this.onRelease = onRelease;
         this.nextTarget = nextTarget;
         this.prevTarget = prevTarget;
+        this.getSnapState = getSnapState;
+        this.isEnabled = isEnabled;
 
         this.active = false;
+        this.waitingForSnap = false;
         this.locked = false;
         this.accumulator = 0;
         this.direction = 0;
         this.lastStep = 0;
-        this.dirty = false;
+        // Evaluate on the first frame, after headingFlow has published the
+        // current scroll position's state (including restored deep links).
+        this.dirty = true;
+        this.releaseTimer = 0;
 
         this.onWheel = this.onWheel.bind(this);
         this.onKeydown = this.onKeydown.bind(this);
         this.evaluate = this.evaluate.bind(this);
         this.onScroll = this.onScroll.bind(this);
+        this.onNavigate = this.onNavigate.bind(this);
+        this.onJump = this.onJump.bind(this);
+        this.markDirty = () => {
+            this.dirty = true;
+        };
+        this.unsubscribeSnapState = onSnapStateChange?.(this.markDirty);
+        // A scripted scroll that ends on this section must be able to hand
+        // the page over to the deck, so re-evaluate as soon as it lands.
+        this.unsubscribeTravel = onTravelChange(this.markDirty);
 
         window.addEventListener("scroll", this.onScroll, { passive: true });
         window.addEventListener("wheel", this.onWheel, { passive: false });
         window.addEventListener("keydown", this.onKeydown);
-        this.evaluate();
+        window.addEventListener("portfolio:navigate", this.onNavigate);
+        window.addEventListener("portfolio:jump", this.onJump);
     }
 
     /**
@@ -87,56 +119,120 @@ class DeckScrollController {
     }
 
     evaluate() {
+        if (!this.isEnabled()) {
+            this.waitingForSnap = false;
+            if (this.active) this.disengage();
+            return;
+        }
+
         const covering = this.isCovering();
 
         if (!covering) {
             this.locked = false;
+            this.waitingForSnap = false;
             if (this.active) this.disengage();
-        } else if (!this.active && !this.locked) {
-            this.engage();
+            return;
         }
+
+        if (this.active || this.locked) return;
+
+        // A scripted scroll (a nav link, the ruler, a heading snap) is
+        // already moving the page. Engaging here would stop Lenis mid-travel
+        // and strand the visitor between sections instead of at the target.
+        if (isTraveling()) return;
+
+        // Never freeze Lenis while a peel is unresolved or its resolving
+        // travel is running. The heading publishes state changes, which marks
+        // the controller dirty so engagement is retried on the same frame.
+        if (this.getSnapState() !== "idle") {
+            this.waitingForSnap = true;
+            return;
+        }
+
+        this.engage();
     }
 
     engage() {
-        if (this.active) return;
+        if (this.active || !this.isEnabled()) return;
+        if (this.getSnapState() !== "idle") {
+            this.waitingForSnap = true;
+            return;
+        }
+        this.waitingForSnap = false;
         this.active = true;
+        // The heading flow's idle snap must stay off for the whole hijack:
+        // it would otherwise resolve a half-done peel while the deck owns
+        // the scroll.
+        setSnapSuppressed(true);
         lenis.stop();
         this.onEngage?.();
     }
 
     disengage() {
+        this.waitingForSnap = false;
         if (!this.active) return;
         this.active = false;
         lenis.start();
+        setSnapSuppressed(false);
         this.onRelease?.(null);
     }
 
-    /** Leave deck mode and hand control back to Lenis, optionally moving on. */
-    release(direction) {
+    /** Site navigation releases the deck without its own release travel. */
+    onNavigate() {
+        this.waitingForSnap = false;
+        if (this.active) this.release(null, { travel: false });
+        else this.locked = true;
+    }
+
+    /**
+     * The ruler is the page's scrollbar: a jump must release the deck so the
+     * page can move, and the deck may take over again once the jump lands.
+     */
+    onJump() {
+        this.waitingForSnap = false;
+        if (this.active) this.release(null, { travel: false, lock: false });
+    }
+
+    /**
+     * Leave deck mode and hand control back to Lenis, optionally moving on.
+     *
+     * `travel: false` releases without moving the page — site navigation
+     * runs its own travel to the requested target. `lock: false` leaves the
+     * controller free to re-engage as soon as the section is covered again.
+     */
+    release(direction, { travel = true, lock = true } = {}) {
         if (!this.active) return;
         this.active = false;
-        this.locked = true; // re-engage only after the section is re-entered
+        this.waitingForSnap = false;
+        // Re-engage only after the section is re-entered.
+        this.locked = lock;
         lenis.start();
         this.onRelease?.(direction);
 
         const duration = prefersReducedMotion() ? 0 : 1.1;
+        const target = direction === "forward" ? this.nextTarget : this.prevTarget;
 
-        // The mandatory Snap module recomputes its target from wheel deltas
-        // and would fight the programmatic release scroll (or overshoot to the
-        // section after the target). Suppress it for the travel time.
-        const travel = (target) => {
-            if (target == null) return;
-            snap.stop();
-            lenis.scrollTo(target, { duration });
-            window.setTimeout(() => snap.start(), duration * 1000 + SNAP_SETTLE_EXTRA_MS);
-        };
+        if (!travel || target == null) {
+            setSnapSuppressed(false);
+            return;
+        }
 
-        if (direction === "forward") travel(this.nextTarget);
-        else if (direction === "backward") travel(this.prevTarget);
+        // The release travel is programmatic: keep the snap suppressed until
+        // the landing is done so it cannot fight the scroll, and publish the
+        // travel so the deck cannot seize it on the way out.
+        travelTo(lenis, target, {
+            duration,
+            onComplete: () => setSnapSuppressed(false),
+        });
+        window.clearTimeout(this.releaseTimer);
+        this.releaseTimer = window.setTimeout(
+            () => setSnapSuppressed(false),
+            duration * 1000 + 250,
+        );
     }
 
     onWheel(event) {
-        if (!this.active) return;
+        if (!this.active || !this.isEnabled()) return;
         if (event.ctrlKey) return; // pinch-zoom gestures stay native
         if (document.querySelector("dialog[open]")) return; // modal owns the input
 
@@ -169,7 +265,7 @@ class DeckScrollController {
     }
 
     onKeydown(event) {
-        if (!this.active) return;
+        if (!this.active || !this.isEnabled()) return;
         if (document.querySelector("dialog[open]")) return; // modal owns Escape/arrows
         if (event.target instanceof HTMLElement) {
             const tag = event.target.tagName;
@@ -200,6 +296,13 @@ class DeckScrollController {
         window.removeEventListener("scroll", this.onScroll);
         window.removeEventListener("wheel", this.onWheel);
         window.removeEventListener("keydown", this.onKeydown);
+        window.removeEventListener("portfolio:navigate", this.onNavigate);
+        window.removeEventListener("portfolio:jump", this.onJump);
+        this.unsubscribeSnapState?.();
+        this.unsubscribeTravel?.();
+        this.waitingForSnap = false;
+        window.clearTimeout(this.releaseTimer);
+        setSnapSuppressed(false);
         if (this.active) lenis.start();
     }
 }
@@ -312,7 +415,7 @@ function extractGroups(data) {
     return { software, design };
 }
 
-export function initProjects() {
+export function initProjects({ canEngage = () => true } = {}) {
     const section = document.getElementById("projects");
     if (!section) return { tick() {}, destroy() {} };
 
@@ -401,6 +504,8 @@ export function initProjects() {
 
     /* ---------------- scroll controller (software tab) ---------------- */
 
+    let activeTab = "software";
+
     const controller = new DeckScrollController({
         section,
         deck,
@@ -416,13 +521,14 @@ export function initProjects() {
         },
         onNext: () => deck.next(),
         onPrev: () => deck.prev(),
+        getSnapState: getHeadingSnapState,
+        onSnapStateChange: onHeadingSnapStateChange,
+        isEnabled: () => activeTab === "software" && canEngage(),
     });
 
     skipChip?.addEventListener("click", () => controller.release("forward"));
 
     /* ---------------- tabs ---------------- */
-
-    let activeTab = "software";
 
     function selectTab(next, { focus = false } = {}) {
         if (next === activeTab) return;

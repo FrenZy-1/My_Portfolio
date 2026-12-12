@@ -398,7 +398,11 @@ class Terminal {
             this.random(Timing.delay.startEnd.min, Timing.delay.startEnd.max),
         );
 
-        if (this.shell && this.jsonPath && this.containerOpened) {
+        if (
+            this.shell &&
+            (this.jsonData || this.jsonPath) &&
+            this.containerOpened
+        ) {
             this.sequencePromise = this.startSequence();
             await this.sequencePromise;
         }

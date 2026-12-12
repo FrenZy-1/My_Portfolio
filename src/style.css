@@ -237,6 +237,158 @@
     }
 }
 
+/* ------------------------------------------------------------------ */
+/* Section instrument: heading flow + scroll ruler                     */
+/* ------------------------------------------------------------------ */
+
+/* The ruler replaces the native scrollbar. */
+html {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+    display: none;
+}
+
+.section-chrome {
+    @apply pointer-events-none fixed inset-0 z-30;
+}
+
+/* --- heading flow --------------------------------------------------- */
+
+.section-flow {
+    @apply pointer-events-none fixed inset-0;
+}
+
+.section-flow__word {
+    @apply absolute inset-0;
+}
+
+.section-flow__letter {
+    @apply absolute left-0 top-0 whitespace-pre;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 3rem;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    opacity: 0;
+    text-shadow:
+        0 0 6px var(--bg),
+        0 0 14px var(--bg);
+}
+
+/* --- scroll ruler --------------------------------------------------- */
+
+.section-ruler {
+    @apply pointer-events-none fixed bottom-0 end-0 top-0;
+    width: 3.5rem;
+}
+
+.section-ruler__window {
+    @apply pointer-events-auto absolute overflow-hidden;
+    top: 0.875rem;
+    bottom: 0.875rem;
+    right: 0.75rem;
+    width: 1.5rem;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.section-ruler__track {
+    @apply absolute left-0 top-0 w-full;
+}
+
+.section-ruler__tick {
+    @apply absolute right-0 flex items-center gap-1;
+    transform: translateY(-50%);
+    color: var(--label-text);
+}
+
+.section-ruler__tick i {
+    @apply block h-px w-1.5 bg-current;
+    opacity: 0.35;
+}
+
+.section-ruler__tick span {
+    @apply font-code text-[10px] leading-none;
+    opacity: 0.7;
+}
+
+.section-ruler__tick.is-major i {
+    @apply w-3;
+    opacity: 0.85;
+}
+
+.section-ruler__tick.is-major span {
+    opacity: 0.9;
+}
+
+.section-ruler__needle {
+    @apply absolute right-0 h-px w-full;
+    background: var(--color-information-500);
+    box-shadow: 0 0 8px var(--color-information-500);
+}
+
+.section-ruler__needle::after {
+    content: "";
+    @apply absolute -top-1 -right-0.5;
+    border-top: 0.25rem solid transparent;
+    border-bottom: 0.25rem solid transparent;
+    border-right: 0.35rem solid var(--color-information-500);
+}
+
+@media (max-width: 767px) {
+    .section-flow__letter {
+        font-size: 20px;
+    }
+
+    .section-ruler {
+        width: 2.5rem;
+    }
+
+    .section-ruler__window {
+        right: 0.375rem;
+        width: 1rem;
+    }
+
+    .section-ruler__tick span {
+        display: none;
+    }
+}
+
+/* Page loader */
+.page-loader {
+    @apply fixed inset-0 z-[100] overflow-hidden;
+    pointer-events: auto;
+}
+
+.page-loader__sheet {
+    @apply absolute inset-0;
+    background: var(--bg);
+}
+
+.page-loader__logo {
+    position: absolute;
+    inset: 0;
+    width: min(12rem, 36vmin);
+    height: min(14rem, 42vmin);
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(7, 1fr);
+    gap: 0.35vmin;
+}
+
+.page-loader__cell {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--text);
+    opacity: 0;
+}
+
 /* Nav */
 #menuContainer {
     height: 0;
@@ -358,20 +510,17 @@
     }
 }
 
-/* 3D Logo */
-model-viewer {
-    animation: float 3.5s ease-in-out infinite;
+/* About Me text reveal */
+[data-about-reveal] {
+    display: block;
+    will-change: transform, opacity;
 }
 
-@keyframes float {
-    0%,
-    100% {
-        transform: translateY(-2rem);
-    }
-
-    50% {
-        transform: translateY(0);
-    }
+/* About Me ASCII logo */
+.about-ascii {
+    @apply m-0 max-w-full overflow-hidden whitespace-pre text-center font-code font-bold leading-none text-default-text;
+    font-size: clamp(1rem, 4vw, 3rem);
+    letter-spacing: 0;
 }
 
 /* ------------------------------------------------------------------------ */
@@ -397,6 +546,8 @@ model-viewer {
 .contact-submit:focus-visible,
 .contact-close:focus-visible,
 .hypr-win__maximize:focus-visible,
+.hypr-win__close:focus-visible,
+.hypr-taskbar__item:focus-visible,
 .hypr-bar__ws:focus-visible {
     outline: 2px solid var(--hover-bg);
     outline-offset: 2px;
@@ -886,6 +1037,22 @@ model-viewer {
 }
 
 /* Graphic design grid */
+/* The card deck needs a viewport-sized stage; the design grid does not.
+   Let its rows determine the panel and section height instead of squeezing
+   them into the viewport. */
+#projects .proj-design:not([hidden]),
+#projects .proj-design:not([hidden]) [data-slot="design-grid"] {
+    flex: none;
+}
+
+#projects .proj-design:not([hidden]) [data-slot="design-grid"] {
+    align-items: flex-start;
+}
+
+#projects .proj-design:not([hidden]) .design-grid {
+    align-content: start;
+}
+
 .design-grid {
     @apply grid w-full list-none grid-cols-1 content-center gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3;
 }
@@ -977,39 +1144,79 @@ model-viewer {
 }
 
 .hypr-grid {
-    @apply relative grid grid-cols-1 gap-4 rounded-md md:grid-cols-12;
+    @apply relative rounded-md;
+    height: clamp(28rem, 62vh, 44rem);
+}
+
+.hypr-desktop.has-taskbar .hypr-grid {
+    margin-left: 3.5rem;
 }
 
 .hypr-win {
     @apply flex cursor-default flex-col overflow-hidden rounded-md bg-default-bg outline outline-1 outline-default-label-text/40 transition-[outline-color,box-shadow] duration-200 ease-out;
+    position: absolute;
+    min-height: 0;
     scroll-margin-top: 6rem;
 }
 
-/* Deliberate asymmetric tiling (desktop) */
-@media (min-width: 768px) {
+.hypr-win[hidden],
+.hypr-taskbar[hidden] {
+    display: none;
+}
+
+.hypr-taskbar {
+    @apply absolute bottom-0 left-0 z-10 flex w-12 flex-col gap-2;
+    /* Clear the fixed nav, which lives at the same left page padding. */
+    top: 11rem;
+}
+
+.hypr-taskbar__item {
+    @apply flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md bg-default-bg font-code text-[14px] outline outline-inherit transition-colors duration-150 ease-in-out hover:bg-default-hover-bg hover:text-default-bg;
+}
+
+.hypr-taskbar__item[data-state="open"] {
+    @apply bg-default-hover-bg text-default-bg;
+}
+
+.hypr-win__close {
+    @apply flex size-8 cursor-pointer items-center justify-center rounded-md bg-transparent text-default-label-text outline outline-inherit transition-colors duration-150 ease-in-out hover:text-default-text;
+}
+
+@media (max-width: 767px) {
     .hypr-grid {
-        grid-template-rows: repeat(2, minmax(0, auto));
+        display: flex;
+        height: auto;
+        flex-direction: column;
+        gap: 1rem;
     }
 
-    .win-languages {
-        grid-column: 1 / 8;
-        grid-row: 1;
+    .hypr-desktop.has-taskbar .hypr-grid {
+        margin-left: 0;
     }
 
-    .win-concepts {
-        grid-column: 1 / 8;
-        grid-row: 2;
+    .hypr-win {
+        position: static;
+        width: 100% !important;
+        height: auto !important;
     }
 
-    .win-frameworks {
-        grid-column: 8 / 13;
-        grid-row: 1;
+    .hypr-win.is-maximized {
+        position: relative;
+        height: min(70vh, 32rem) !important;
     }
 
-    .win-tools {
-        grid-column: 8 / 13;
-        grid-row: 2;
+    .hypr-taskbar {
+        @apply relative top-auto right-auto bottom-auto left-auto w-full flex-row overflow-x-auto;
     }
+}
+
+.hypr-win.is-floating {
+    z-index: 10;
+    box-shadow: 0 14px 34px -14px rgb(0 0 0 / 0.5);
+}
+
+.hypr-win.is-maximized {
+    z-index: 20;
 }
 
 .hypr-win.is-focused {
@@ -1027,7 +1234,7 @@ model-viewer {
 }
 
 .hypr-win__titlebar {
-    @apply flex items-center justify-between gap-x-3 border-b border-default-label-bg px-3 py-2;
+    @apply flex cursor-grab items-center justify-between gap-x-3 border-b border-default-label-bg px-3 py-2;
     border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
 }
 
@@ -1141,17 +1348,51 @@ model-viewer {
 }
 
 /* ------------------------------------------------------------------------ */
+/* FRENZY footer */
+.frenzy-footer {
+    @apply relative flex w-full items-stretch overflow-hidden pt-8;
+    min-height: clamp(10rem, 28vh, 24rem);
+    padding-bottom: 5rem; /* keeps the fixed go-to-top button clear */
+}
+
+.frenzy-footer__letters {
+    @apply flex w-full items-stretch justify-between;
+    font-family: var(--font-heading);
+    font-size: clamp(4rem, 17vw, 16rem);
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: 0.75;
+    color: var(--text);
+}
+
+.frenzy-footer__letters > span {
+    @apply block;
+}
+
 /* Contact Section + popup                                                  */
 /* ------------------------------------------------------------------------ */
 
 .contact-visual {
-    max-width: 30rem;
+    display: grid;
+    width: min(100%, 20rem);
+    max-width: 20rem;
+    aspect-ratio: 6 / 7;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(7, 1fr);
+    gap: 0.5vmin;
+}
+
+.contact-logo__cell {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--text);
+    opacity: 0;
 }
 
 @media (max-width: 1023px) {
     .contact-visual {
-        width: min(100%, 26rem);
-        aspect-ratio: 16 / 10;
+        width: min(100%, 18rem);
         max-height: 40vh;
     }
 }

@@ -1,3 +1,7 @@
+import { lenis } from "./lenis.js";
+import { travelTo } from "./scrollTravel.js";
+import { prefersReducedMotion } from "./utils/prefs.js";
+
 // Nav
 document.getElementById("menuButton").addEventListener("click", () => {
     menuContainer.classList.toggle("opened");
@@ -16,6 +20,35 @@ document.addEventListener("click", (e) => {
         menuContainer.classList.remove("opened");
         menuButton.classList.remove("active");
     }
+});
+
+// Internal navigation is centralized here so every site anchor releases an
+// active deck before Lenis starts the requested scroll. The projects section
+// listens for this event and does not run its own forward/backward travel.
+document.addEventListener("click", (event) => {
+    const link =
+        event.target instanceof Element
+            ? event.target.closest('header a[href^="#"], #returnToTop[href^="#"]')
+            : null;
+    if (!link) return;
+
+    const hash = link.getAttribute("href");
+    if (!hash || !document.querySelector(hash)) return;
+
+    event.preventDefault();
+    window.dispatchEvent(
+        new CustomEvent("portfolio:navigate", { detail: { hash } }),
+    );
+    lenis.start();
+
+    menuContainer.classList.remove("opened");
+    menuButton.classList.remove("active");
+    if (window.location.hash !== hash) {
+        window.history.pushState(null, "", hash);
+    }
+    travelTo(lenis, hash, {
+        duration: prefersReducedMotion() ? 0 : 1.1,
+    });
 });
 
 // Nav generation

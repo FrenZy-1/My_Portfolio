@@ -19,6 +19,19 @@
         </script>
     </head>
     <body>
+        <!-- One-shot page loader: the logo is populated by logoLoader.js -->
+        <div
+            id="pageLoader"
+            class="page-loader"
+            role="status"
+            aria-live="polite"
+            data-state="loading"
+        >
+            <div class="page-loader__sheet"></div>
+            <div class="page-loader__logo" data-slot="loader-logo"></div>
+            <span class="sr-only">Loading portfolio</span>
+        </div>
+
         <!-- Background -->
         <canvas
             id="mainCanvas"
@@ -236,7 +249,7 @@
             <!-- About Me Section -->
             <section id="about-me" class="animatedTitle mb-32 flex flex-col">
                 <div class="text-end">
-                    <h1>About Me</h1>
+                    <h1 class="sr-only">About Me</h1>
                 </div>
                 <div class="padCol flex flex-1 items-end gap-x-4">
                     <div class="flex w-1/2 flex-col justify-end self-stretch">
@@ -276,19 +289,12 @@
                     <div
                         class="flex flex-1 flex-col items-center justify-center self-stretch ps-16 pb-32"
                     >
-                        <model-viewer
-                            class="h-150 w-150"
-                            src="/3d/logo3d.glb"
-                            alt="3D logo"
-                            auto-rotate
-                            rotation-per-second="20deg"
-                            interaction-prompt="none"
-                            disable-zoom
-                            loading="lazy"
-                            shadow-intensity="0.7"
-                            shadow-blur="0.9"
-                        >
-                        </model-viewer>
+                        <pre
+                            class="about-ascii"
+                            data-slot="about-ascii"
+                            role="img"
+                            aria-label="FrenZy pixel Q logo"
+                        ></pre>
                     </div>
                 </div>
             </section>
@@ -300,7 +306,7 @@
                 aria-label="Projects"
             >
                 <div class="text-end">
-                    <h1>What I've Built</h1>
+                    <h1 class="sr-only">What I've Built</h1>
                 </div>
                 <div class="padCol flex flex-1 flex-col gap-y-6">
                     <!-- Tabs -->
@@ -404,7 +410,7 @@
                 aria-label="Skills"
             >
                 <div class="text-end">
-                    <h1>What I Can Do</h1>
+                    <h1 class="sr-only">What I Can Do</h1>
                 </div>
                 <div class="padCol flex flex-1 flex-col justify-center">
                     <!-- Hyprland-style tiling desktop; windows render from skills.json -->
@@ -422,7 +428,7 @@
                 aria-label="Experience"
             >
                 <div class="text-end">
-                    <h1>What I Did</h1>
+                    <h1 class="sr-only">What I Did</h1>
                 </div>
                 <div class="padCol flex flex-1 flex-col justify-center">
                     <div
@@ -439,14 +445,15 @@
                 aria-label="Contact"
             >
                 <div class="text-end">
-                    <h1>Get In Touch</h1>
+                    <h1 class="sr-only">Get In Touch</h1>
                 </div>
                 <div class="flex flex-1 flex-col lg:flex-row">
                     <div class="flex flex-1 items-center justify-center">
                         <div
-                            class="contact-visual aspect-4/5 w-1/2 rounded-md bg-[url(/images/dark.webp)] bg-cover bg-center bg-no-repeat"
+                            class="contact-visual"
+                            data-slot="contact-logo"
                             role="img"
-                            aria-label="Screenshot of a dark desktop setup"
+                            aria-label="Animated FrenZy Q logo"
                         ></div>
                     </div>
                     <div
@@ -481,15 +488,26 @@
                 </div>
             </section>
 
-<!-- Footer -->
-            <!-- Will use some kind of intersection obs to appear from the bottom when page fully scrolled. Will push return to top button upwards until final height reached. -->
-            <!-- <footer
-                class="sticky rounded-md bg-default-label-bg p-3 text-center"
-            >
-                <p>FrenZy_1 Ltd.</p>
-            </footer> -->
+            <!-- Footer -->
+            <footer class="frenzy-footer" aria-label="FRENZY">
+                <span class="frenzy-footer__letters" aria-hidden="true">
+                    <span>F</span><span>R</span><span>E</span><span>N</span
+                    ><span>Z</span><span>Y</span>
+                </span>
+            </footer>
         </div>
 
+
+        <!-- Section instrument: heading flow + scroll ruler -->
+        <div class="section-chrome" aria-hidden="true">
+            <div class="section-flow" data-slot="flow"></div>
+            <div class="section-ruler" data-slot="ruler">
+                <div class="section-ruler__window" data-slot="ruler-window">
+                    <div class="section-ruler__track" data-slot="ruler-track"></div>
+                    <div class="section-ruler__needle" data-slot="ruler-needle"></div>
+                </div>
+            </div>
+        </div>
 
         <!-- Project details popup (native dialog) -->
         <dialog
